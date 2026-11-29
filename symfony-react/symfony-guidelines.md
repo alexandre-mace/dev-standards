@@ -1,6 +1,6 @@
 # Symfony Guidelines
 
-> **Last watch: 22 November 2026** (`/gap-sota`), start from this date on the next run; the dated material of the watch (the next-version radar, the advisories behind each security floor, when a decision was last re-validated) is in `watch.md`. Reference versions verified: PHP: the newest minor CleverCloud publishes (at this watch 8.5.13, Clever's default since October 2026; floor 8.5; **security ≥ 8.5.13**; 8.6 not on Clever yet), Symfony 8.1.11 (**security ≥ 8.1.11**; 8.2 in beta, see `watch.md`), Doctrine ORM 3.8 / doctrine-bundle 3.4 / DBAL 4.6 (**≥ 4.5.1**, see §8), PHPUnit 13.4 (≥ 13.4.4, security; ParaTest ≥ 7.26 requires it: see §13), PHPStan 2.3.7 (Turbo), PHP-CS-Fixer 3.95 (`@Symfony` ruleset; `@PHP8x5Migration`, `@PHP85Migration` being its deprecated alias), Foundry 2.17 (**≥ 2.10.3**), dama 8.8 (PHPUnit 13 supported), Eris 1.3, EasyAdmin 5.10 (**≥ 5.10.2 required**, security; ≥ 5.6 with ORM 3.7), Twig 3.30 (≥ 3.27), sentry-symfony 5.17, nelmio/api-doc-bundle 5.14, zenstruck/messenger-monitor-bundle 0.7, PostgreSQL 18 (18.7 on CleverCloud, floor 17), Symfony Reprise 1.4 (Vite integration, see reactony §6), VichUploader 3.0.
+> **Last watch: 29 November 2026** (`/gap-sota`), start from this date on the next run; the dated material of the watch (the next-version radar, the advisories behind each security floor, when a decision was last re-validated) is in `watch.md`. Reference versions verified: PHP: the newest minor CleverCloud publishes (at this watch 8.5.13, Clever's default since October 2026; floor 8.5; **security ≥ 8.5.13**; 8.6 on Clever but held back, see « PHP 8.5 » below), Symfony 8.2.0 (**security ≥ 8.1.12** on the 8.1 line; moving to 8.2: §14 « After a Symfony version bump »), Doctrine ORM 3.8 / doctrine-bundle 3.4 / DBAL 4.6 (**≥ 4.5.1**, see §8), PHPUnit 13.4 (≥ 13.4.4, security; ParaTest ≥ 7.26 requires it: see §13), PHPStan 2.3.7 (Turbo), PHP-CS-Fixer 3.95 (`@Symfony` ruleset; `@PHP8x5Migration`, `@PHP85Migration` being its deprecated alias), Foundry 2.17 (**≥ 2.10.3**), dama 8.8 (PHPUnit 13 supported), Eris 1.3, EasyAdmin 5.10 (**≥ 5.10.4 required**, security; ≥ 5.6 with ORM 3.7), Twig 3.31 (**≥ 3.31.1**, security), sentry-symfony 5.17, nelmio/api-doc-bundle 5.14, zenstruck/messenger-monitor-bundle 0.8, PostgreSQL 19 (19.0 on CleverCloud, where 18.7 stays the default; floor 17), Symfony Reprise 1.4 (Vite integration, see reactony §6), VichUploader 3.0.
 
 ## Routing: what to read for which task
 
@@ -124,13 +124,15 @@ A feature is only "done" when **every** one of these is green:
 
 **The runtime reference is what CleverCloud publishes, not php.net.** The apps are hosted there, so the version to run is the newest minor its images offer. Two sources, at every watch: the "PHP version" table of the runtime doc (`clever.cloud/developers/doc/deploy/applications/php/`), which lists the accepted `CC_PHP_VERSION` values and what the bare `8` resolves to, and the changelog (`clever.cloud/developers/changelog/`) for the announcements. Neither gives the patch number: only `php -v` on an instance does. Pin `CC_PHP_VERSION` to that explicit minor (`8.5`), never the bare major: `8` resolves to Clever's **default** minor at deployment time, so the runtime silently lags the newest branch, then jumps unannounced when Clever moves the default. That happened in October 2026: **8.5 is Clever's default**, for the bare `8` since the 14 October images and for an app with no `CC_PHP_VERSION` at all since the 21 October ones, so such an app moved to 8.5 on its next deployment. Clever warned that a few PECL extensions were not packaged for 8.5 yet, so check `php -m` against the app's needs.
 
+**PHP 8.6 is on Clever (`CC_PHP_VERSION=8.6`) but is not the reference yet.** PHP-CS-Fixer supports syntax up to 8.5 and refuses to run on 8.6 unless the config sets `setUnsupportedPhpVersionAllowed(true)`, an execution its own message warns may modify code in a wrong way; and Clever does not package APCu, Redis or Xdebug for 8.6 yet. It becomes the reference once PHP-CS-Fixer supports it (`watch.md`).
+
 The `composer.json` floor is `>= 8.5`, with `config.platform.php` pinned to `8.5` so dependency resolution matches the runtime, and local and CI run 8.5 too. A project still on `>= 8.4` is a gap for `/gap-code`: the code may use 8.5 syntax that its own floor does not allow. The 8.4 features to use everywhere: explicit nullables (`?Type $param = null`, the implicit form is deprecated), asymmetric visibility (`public private(set)`), property hooks, `array_find()`/`array_any()`/`array_all()`.
 
 **PHP 8.5 features to use**: the pipe operator (`$slug = $titre |> trim(...) |> strtolower(...)`), `clone($obj, ['prop' => $val])` for readonly withers, `#[\NoDiscard]` on methods whose return value must not be ignored, `array_first()`/`array_last()`. To avoid (deprecated in 8.5): non-canonical casts (`(integer)`, `(boolean)`, `(double)`) and `__sleep()`/`__wakeup()` (soft-deprecated in favour of `__serialize()`/`__unserialize()`).
 
 **Security floor: runtime ≥ 8.5.13**, which closes remote code executions on any PHP serving web requests, two of them in 8.5 only (the advisories behind this floor and the patches before it: `watch.md`). An instance whose `php -v` says less has not been redeployed since.
 
-**Symfony security floor: 8.1.11**: it closes, among others, a `DataUriNormalizer` that reads any file on the server and a Serializer that builds `UploadedFile` objects from request data (the advisories behind this floor and the ones before it: `watch.md`).
+**Symfony security floor: 8.1.12** for a project still on 8.1, 8.2.0 carrying the same fixes: it closes, among others, an HttpClient whose outgoing proxy a request header chooses in workers running under the CLI SAPI, two ExpressionLanguage parsers an untrusted expression can hang, and a `CsvEncoder` a small CSV payload crashes (the advisories behind this floor and the ones before it: `watch.md`).
 
 ## Next Symfony version: see `watch.md`
 
@@ -313,7 +315,7 @@ comparisons gone false, which need an assertion on what the page displays.
 
 #### EasyAdmin version floor
 
-⚠️ **Security: EasyAdmin ≥ 5.10.2 required** (the advisories: `watch.md`): before 5.5.1 the `routeName` of custom actions was substituted **after** the firewall was evaluated, and before 5.10.2 CRUD routes ignored the dashboard's `routeOptions`, both allowing URL-pattern `access_control` rules to be bypassed. The `#[IsGranted]` attributes on the controllers stayed effective: our "security by attribute, not by URL pattern" rule was exactly the defence in depth that paid off here.
+⚠️ **Security: EasyAdmin ≥ 5.10.4 required** (the advisories: `watch.md`): before 5.5.1 the `routeName` of custom actions was substituted **after** the firewall was evaluated, and before 5.10.2 CRUD routes ignored the dashboard's `routeOptions`, both allowing URL-pattern `access_control` rules to be bypassed. Before 5.10.4, a field hidden with `setPermission()` still fed the search, the sort and the autocomplete, and a form tab or fieldset under `setPermission()` only lost its heading. The `#[IsGranted]` attributes on the controllers stayed effective: our "security by attribute, not by URL pattern" rule was exactly the defence in depth that paid off here.
 
 #### Custom actions (EasyAdmin v5): never read `entityId` from the query
 
@@ -580,6 +582,8 @@ class ProfileController extends AbstractController
     // Every method inherits #[IsGranted('ROLE_USER')]
 }
 ```
+
+**An `#[IsGranted]` whose subject reads a `#[MapRequestPayload]`, `#[MapQueryString]` or `#[MapUploadedFile]` argument maps and validates it before voting** (8.2): an invalid payload answers 422 before the 403, so the functional test that asserts the 403 sends a valid payload.
 
 ### Every affordance is guarded by the voter of its own action
 
@@ -848,6 +852,9 @@ Rules:
   them), never SVG: an SVG is an XML document, and the renderer ImageMagick picks for it
   may follow the files and URLs it references. The type is guessed from the content, not
   the extension.
+- **A `File` constraint that bounds the type lists `mimeTypes`, not only `extensions`.**
+  Since 8.2 the two are checked independently: `extensions` no longer implies a MIME
+  restriction.
 - **Imagick is the fallback for the formats GD cannot read (HEIC), not for whatever GD
   refused.** A member's SVG passed the constraint, GD could not decode it, and the fallback
   handed it to `new \Imagick()`. On the server, ImageMagick runs behind a `policy.xml` that
@@ -864,6 +871,7 @@ Rules:
 - `mapWhenEmpty: true`: denormalize even an empty payload
 - Dynamic `validationGroups` through a `Closure`/`Expression` evaluated on the resolved arguments
 - Variadic arguments: `#[MapRequestPayload] Price ...$prices` maps a JSON array of DTOs
+- A `list`-typed property receives a list (8.2): an array that fails `array_is_list()` is deprecated, and rejected in 9.0, so a payload of `{"0": …, "2": …}` is the client's bug. A property renamed by `#[SerializedName]` is read from its serialized name only; the PHP name is deprecated
 
 ---
 
@@ -1026,6 +1034,10 @@ Endpoints that accept unauthenticated traffic, or that are cheap to fire en mass
 
 Since Symfony 8.1, the `#[RateLimit('limiter_name')]` attribute (method or class, repeatable) replaces manual `RateLimiterFactory` injection: the default key is IP + method + path, and the 429 plus `Retry-After`/`X-RateLimit-*` headers are automatic. Options: `methods:`, `key:` (an Expression, per user rather than per IP for instance), `tokens:`. Injecting `RateLimiterFactory` and calling `consume()->ensureAccepted()` is now only justified for key logic that cannot be expressed as an Expression.
 
+**`#[RateLimit]` consumes on `kernel.controller`, before `#[IsGranted]`** (8.2), unless its key is a Closure or an Expression reading `args`: a request the voter denies still spends a token, so a limiter is sized on all the traffic reaching the route, refusals included. A `CompoundLimiter` stops at the first limiter that rejects: list them from the most specific to the most global.
+
+**The login is bounded by the firewall's `login_throttling`**, not by `#[RateLimit]`, since no controller of ours handles it. Since 8.2 an unknown username costs one password hash too, so the throttling is what bounds the CPU of a credential-stuffing burst.
+
 ```yaml
 # config/packages/rate_limiter.yaml
 framework:
@@ -1075,6 +1087,8 @@ The Sentry Monolog handler is configured at the `ERROR` level (see `config/packa
 | `$logger->warning()` | Clever logs only | Non-blocking anomaly (flaky upstream, retry) |
 | `$logger->error()` | Clever logs + **Sentry** | Anything worth a human looking at |
 | `$logger->critical()` | Clever logs + **Sentry** | Blocking error / data corruption |
+
+**Symfony 8.2 logs the HTTP errors below 500 at `warning`**, no longer `error`: a 4xx no longer reaches Sentry nor triggers a `fingers_crossed` handler on `action_level: error`.
 
 The `fingers_crossed` handler that mails a CRITICAL excludes the `mailer` channel (`channels: [ "!mailer" ]`): once triggered it passes everything through, so the SMTP transport's DEBUG shutdown lines, logged right after the alert is sent, went out in a second mail with no error in it.
 
@@ -1319,7 +1333,9 @@ private string $description;
 
 ### PostgreSQL version and `server_version`
 
-Target PostgreSQL version: **18** (CleverCloud's default for new add-ons since 15 September 2026, 18.7 available, with io_uring and UUIDv7), floor **17**. Clever never upgrades an existing add-on on its own, and PG 14 is past its end of life. An add-on still on 15 or 16 is a gap for `/gap-code` to raise, the upgrade on Clever being cheap. **Before migrating an add-on to 18**, drop or `ALTER CONSTRAINT ... INHERIT` every `NOT NULL NO INHERIT` constraint on a partitioned table: Clever's migration fails and rolls back on one. An in-place update to 18.7 / 17.12 asks for reindexing the suspect GIN indexes, the GiST ones on `gist_trgm_ops` and the B-tree ones on a `bpchar` without length (read the release notes); a Clever migration recreates the indexes, so it needs none of that.
+Target PostgreSQL version: **19** (19.0 on CleverCloud since 26 November 2026, for a new dedicated add-on or a migration; 18.7 stays Clever's default), floor **17**. Clever never upgrades an existing add-on on its own, and PG 14 is past its end of life. An add-on still on 15 or 16 is a gap for `/gap-code` to raise, the upgrade on Clever being cheap. **Before migrating an add-on to 18**, drop or `ALTER CONSTRAINT ... INHERIT` every `NOT NULL NO INHERIT` constraint on a partitioned table: Clever's migration fails and rolls back on one. An in-place update to 18.7 / 17.12 asks for reindexing the suspect GIN indexes, the GiST ones on `gist_trgm_ops` and the B-tree ones on a `bpchar` without length (read the release notes); a Clever migration recreates the indexes, so it needs none of that.
+
+**Before migrating an add-on to 19**: JIT is off by default, so a heavy analytical query that relied on it runs `SET jit = on`; `standard_conforming_strings` is always on, so a dump taken with it off no longer loads; an explicit `max_locks_per_transaction` gives half its former capacity (the default went from 64 to 128); TimescaleDB and RUM stop at 18.
 
 **On 18, a delete refused by `ON DELETE RESTRICT` raises SQLSTATE 23001**, `restrict_violation`, no longer 23503. The change is an upstream commit the 18 release notes do not mention. `NO ACTION`, Doctrine's default when `onDelete` is left out, and an insert or update on the child row still raise 23503: only a foreign key declared `onDelete: 'RESTRICT'` changes. Below 4.5.1, DBAL maps 23503 alone to `ForeignKeyConstraintViolationException`, so the refusal reaches the code as a bare `DriverException`, and a `catch` written for the foreign key misses it: the user gets a 500 where the controller meant to answer « still in use ». **DBAL floor: 4.5.1**, which maps 23001 too. A project still carrying the driver middleware that converted it drops it, and keeps the functional test that deletes a referenced row.
 
@@ -1386,7 +1402,7 @@ class AppExtension
 }
 ```
 
-Version constraint: **Twig ≥ 3.27** is mandatory, a security floor (the advisories: `watch.md`). Twig 4 is in alpha, don't get ahead of it.
+Version constraint: **Twig ≥ 3.31.1** is mandatory, a security floor (the advisories: `watch.md`). Twig 4 is in beta, don't get ahead of it.
 
 ### Icons: `symfony/ux-icons`, never an inline `<svg>`
 
@@ -1878,6 +1894,8 @@ git diff --exit-code openapi.yaml assets/lib/api/
 ```
 
 **In CI, call `pnpm types`, never recopy its commands.** The generator formats what it writes when the project commits formatted code (`output.postProcess` of `openapi-ts.config.ts`). A workflow that inlines the dump and calls another formatter, or none, drops that step: the format check then fails on files nobody wrote, and the drift gate right after compares formatted committed code with unformatted output. The CI stays red on every commit, for a reason that has nothing to do with the commit.
+
+Since 8.2 the error bodies `SerializerErrorRenderer` renders are served as `application/problem+json`: a functional test asserting an error's content type expects it, and so does the `openapi.yaml` description of the error responses.
 
 On top of that, [oasdiff](https://github.com/oasdiff/oasdiff) (a GitHub Action) classifies the `openapi.yaml` diff as breaking or non-breaking: `git diff` says there is drift, oasdiff says whether it breaks the contract.
 
@@ -2509,6 +2527,27 @@ var/cache/dev var/cache/test`, then `cache:clear` (raise `memory_limit`, the def
 `tests/` sails through the hook. A new method on `KernelTestCase` colliding with a test
 helper of the same name is a fatal error at suite load, not a failing assertion.
 
+**Moving to 8.2** changes what the project writes or configures:
+
+- `phpunit.xml.dist` declares `KERNEL_CLASS`, `APP_ENV` and `APP_DEBUG` with `<server>`,
+  not `<env>`: `KernelTestCase` reads `$_SERVER` first.
+- A project that configures a secrets vault defines the variable behind
+  `framework.secret` itself: it is no longer derived from `SYMFONY_DECRYPTION_SECRET`,
+  and a vault directory missing at build time no longer loads env vars.
+- `framework.scheduler.use_messenger_routing: true`, explicitly: leaving it unset is
+  deprecated. `Schedule::with()` is deprecated and returns an empty schedule: build with
+  `add()`.
+- Type `Symfony\Contracts\EventDispatcher\EventDispatcherInterface`, whose component
+  counterpart loses its autowiring alias. A test registers a listener service instead of
+  calling `addListener()` on the container's dispatcher.
+- `framework.ide` becomes the `SYMFONY_IDE` variable.
+- FrameworkBundle is split into one bundle per component: the `framework.*` keys keep
+  working as aliases, `asset`, `translation` and `workflow` become root keys, and
+  `debug:config framework <key>` no longer resolves the moved sections.
+- A bundle option that selects services (`security.firewalls.*.stateless`,
+  `router.utf8`…) resolves its env var at compile time: changing that variable means
+  rebuilding the container, not restarting PHP.
+
 ### Two local failures that are never the code
 
 Both cost an hour every time they recur, and neither leaves a useful error message.
@@ -2774,7 +2813,8 @@ composer require zenstruck/messenger-monitor-bundle
 
 2. `zenstruck_messenger_monitor.storage.orm.entity_class: App\Entity\ProcessedMessage`, then
    a migration. Each bump of the bundle can change the table (0.7 turns `description` into
-   `text`): read its `UPGRADE.md`, and migrate before restarting the workers.
+   `text`, 0.8 adds `message_id`, `correlation_id`, `causation_id` and `input`): read its
+   `UPGRADE.md`, and migrate before restarting the workers.
 3. **Purge daily**, or the table grows with every message. The commands belong to the
    bundle, so they cannot carry `#[AsCronTask]` (§17): schedule them as `RunCommandMessage`
    in the app's schedule.
@@ -2795,7 +2835,11 @@ composer require zenstruck/messenger-monitor-bundle
     ```
 
 The bundle also ships a dashboard (workers, transports, schedules, history). Mount it
-behind `#[IsGranted('ROLE_ADMIN')]` like any admin route.
+behind `#[IsGranted('ROLE_ADMIN')]` like any admin route. Since 0.8 its retry, remove and
+trigger actions require CSRF protection (`symfony/security-csrf`,
+`framework.csrf_protection`) and throw a configuration error without it; on a stateless
+app, list `zenstruck_messenger_monitor_remove`, `zenstruck_messenger_monitor_retry` and
+`zenstruck_messenger_monitor_trigger` in `csrf_protection.stateless_token_ids`.
 
 ---
 

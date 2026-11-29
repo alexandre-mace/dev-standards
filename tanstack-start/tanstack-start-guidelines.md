@@ -2,22 +2,22 @@
 
 > Dashboards, internal tools, simulators, products.
 >
-> **Last watch: 22 November 2026** (`/gap-sota`), start from this date on the next run.
+> **Last watch: 29 November 2026** (`/gap-sota`), start from this date on the next run.
 
 | Tool | Version | Notes |
 |---|---|---|
-| TanStack Start | 1.169 | Stable since 1.169.0 (12/10/2026), and the docs say so; Convex's still call it a Release Candidate. Pin exact versions and read the changelog before bumping. Moving from 1.168 goes through the official migration guide from the RC. **Floor 1.168.60** on the 1.168 line: before it, an unauthenticated attacker could make a server-function response run script on the app's domain (GHSA-qx66-fv34-fjm8, CVSS 9.3). 1.168.51 had already hardened URL handling against open redirects (protocol allowlist on links and redirects, `isAbsoluteUrl` removed, configured `origin` values without a path or trailing slash) |
+| TanStack Start | 1.170 | Stable since 1.169.0 (12/10/2026), and the docs say so; Convex's still call it a Release Candidate. Pin exact versions and read the changelog before bumping. Moving from 1.168 goes through the official migration guide from the RC. **Floor 1.168.60** on the 1.168 line: before it, an unauthenticated attacker could make a server-function response run script on the app's domain (GHSA-qx66-fv34-fjm8, CVSS 9.3). 1.168.51 had already hardened URL handling against open redirects (protocol allowlist on links and redirects, `isAbsoluteUrl` removed, configured `origin` values without a path or trailing slash) |
 | TanStack Router | 1.170 | The framework's real core. Floor 1.170.34, the same URL hardening as Start |
 | TanStack Query | 5.108 | |
 | TanStack Form | 1.33 | |
 | Convex | 1.51 | Optional. The backend when the app needs one, bridged to Query by `@convex-dev/react-query`. Node 22 or later since 1.49. 1.46 puts `.optional()` on every validator, which changes type compatibility between Convex versions: one `convex` version across the workspace |
 | Clerk | `@clerk/tanstack-react-start` 1.7 | Optional. First-class support when the app has accounts. **Floor 1.7.12**, which requires `@clerk/backend` 3.28: below it, an instance that issues OIDC ID tokens accepts one as a session token (GHSA-wpqf-h9rq-rg73). 1.7 requires a `src/start.ts`, which switches off Start's default CSRF protection: see §3 bis. 1.6 drops keyless mode: without `VITE_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` the dev server throws, so a new project runs `npx clerk@latest init` first |
 | Zod | 4.6 | **Floor 4.6.6**: before it, a large array against an array schema with no length limit runs the validating process out of memory (GHSA-mrhx-c7xc-m3w5, high); 4.5 already ran out of memory on some recursive schemas |
-| Vite | 8.3 | **Floor 8.3.7** (a remote code execution on a dev server exposed to the network, 10/11/2026, see `symfony-react/reactony.md` §6). With `@vitejs/plugin-react` 6.1+ for the native React Compiler path |
+| Vite | 8.4 | **Floor 8.3.7** (a remote code execution on a dev server exposed to the network, 10/11/2026, see `symfony-react/reactony.md` §6). With `@vitejs/plugin-react` 6.1+ for the native React Compiler path |
 | Tailwind | 4.3 | PostCSS, no `tailwind.config` |
 | Biome | 2.6 | Lint and format |
-| oxlint | 1.94 | The React Compiler rules only, which Biome does not port: `react/react-guidelines.md` §2 |
-| Vitest / Playwright | 5.1 / 1.65 | Vitest floor 5.0.5, and the migration notes, in `symfony-react/reactony.md` §9 |
+| oxlint | 1.95 | The React Compiler rules only, which Biome does not port: `react/react-guidelines.md` §2 |
+| Vitest / Playwright | 5.1 / 1.65 | Vitest floor 5.0.5, and the migration notes, in `symfony-react/reactony.md` §9; 5.1.1 for Start's Vite plugin in the Vitest config (§5) |
 | Hosting | Vercel | Build output is portable, it can move elsewhere unchanged |
 
 ## What this file covers
@@ -262,6 +262,8 @@ A project that carries the shared identity adds the `@alexandremace` kit instead
 ## 5. Quality and deployment
 
 `pnpm build`, `pnpm test` and `tsc --noEmit` are the gate. Vitest for logic, Playwright for user journeys, and a new user-facing flow ships with its Playwright spec. This is an app, not a brochure: tests are not optional.
+
+**The Vitest config inherits the app's `vite.config.ts`** (`mergeConfig`), Start's plugin included (Start ≥ 1.170, Vitest ≥ 5.1.1): the tests then run `createServerFn`, `createIsomorphicFn` and the server-only route options compiled as the app compiles them, for the client in jsdom and for the server in Node, instead of mocking them, and the React Compiler with them (`react/react-guidelines.md` §2). The route tree is generated once at start-up and never rewritten by a test run.
 
 Pushing is deploying, on the same Vercel account as everything else. Group your pushes: the Hobby plan caps at 100 deployments per rolling 24 h across all projects, and retention is 30 days, so never rely on an old deployment URL as an archive.
 

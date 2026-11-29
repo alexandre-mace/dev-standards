@@ -1,6 +1,6 @@
 # React Guidelines: what is true on every stack
 
-> **Last watch: 22 November 2026** (`/gap-sota`), start from this date on the next run. Reference versions verified: React 19.3.1, React Compiler 1.0, shadcn CLI 4.23 (Base UI 1.9 base, Vega style, `cn` package), lucide-react 1.x, oxlint 1.94 (its React Compiler rules), Vitest 5.1 (≥ 5.0.5), MSW 3.0, Playwright 1.65, axe-core 4.14.
+> **Last watch: 29 November 2026** (`/gap-sota`), start from this date on the next run. Reference versions verified: React 19.3.1, React Compiler 1.0, shadcn CLI 4.23 (Base UI 1.9 base, Vega style, `cn` package), lucide-react 1.x, oxlint 1.95 (its React Compiler rules), Vitest 5.1 (≥ 5.0.5), MSW 3.0, Playwright 1.65, axe-core 4.14.
 
 React runs on all three stacks, so what follows is written once here. Each stack's own
 file carries what genuinely differs: how the compiler is enabled, which form library, how
@@ -79,6 +79,10 @@ What follows is the part that does not.
   The `lint` script runs both: `biome check . && oxlint`. oxlint does not port `config` and
   `gating`, two rules on the compiler's own options, which these projects leave at their
   defaults. Moving lint and format whole to oxc waits for oxfmt to leave beta.
+- **Since oxlint 1.95, a `react-hooks/*` disable comment no longer hides the compiler rules.**
+  Before it, an `eslint-disable-next-line react-hooks/exhaustive-deps` made the compiler skip
+  the whole component, and every other compiler diagnostic in it went silent: the bump
+  surfaces them, to fix rather than to disable again.
 
 **A bailed component** breaks the Rules of React somewhere: a side effect in render, a
 write to `window.*`, a ref mutated from an outside callback, an `exhaustive-deps`
@@ -116,8 +120,9 @@ around it.
   back, is the test the table owes.
 - **Next**: the compiler is switched on by `reactCompiler: true` in `next.config.ts`, which
   Vitest never reads. Its config runs the compiler only if it adds the plugin itself.
-- **TanStack Start**: it runs the compiler only if its config inherits the plugins of the
-  app's `vite.config.ts`. Read the config before counting on it.
+- **TanStack Start**: it does when its config inherits the app's `vite.config.ts`, as
+  `tanstack-start/tanstack-start-guidelines.md` §5 prescribes since Start 1.170. Read the
+  config before counting on it.
 
 Where Vitest runs without the compiler, only an end-to-end test on a real build sees the
 bug, and the same scenario goes into a spec.
