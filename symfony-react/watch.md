@@ -59,7 +59,10 @@ with no date to go stale; this file keeps the why and the when.
   '8.5'`, master too, and refuses 8.6 without `setUnsupportedPhpVersionAllowed(true)`;
   Clever packages no APCu, Redis nor Xdebug for 8.6 yet. PHPStan 2.3.7 (`MAX_PHP_VERSION
   = 80699`) and ParaTest 7.30 already support it. The trigger: a PHP-CS-Fixer release
-  supporting 8.6 syntax.
+  supporting 8.6 syntax (PHP-CS-Fixer#9954 runs its CI on 8.6, #9944 adds the tokenizer
+  support, both open on 30 November). Clever is not the laggard: on 30 November, Scalingo
+  had 8.6 since 20 November and Upsun since 25 November, Heroku and Laravel Cloud not
+  yet.
 - **sentry-symfony 6.0** is in beta (6.0.0-beta2, 19 November 2026).
 
 ## Symfony 8.3 radar
