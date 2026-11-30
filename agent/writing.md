@@ -70,6 +70,9 @@ already does.
   lead-in followed by a bulleted list.
 - Every sentence has a verb and says one whole thing.
 - Sections only when the content has several distinct parts.
+- A reply opens on what was done or found, in the reader's words, and a choice put to them
+  comes after it, never in its place. A concrete example (a URL, a value) explains better
+  than a chain of causes.
 - A reply that closes a piece of work ends with what is left and what waits on
   Alexandre; when nothing is left, it says so.
 - A skill's report grid stays where the skill stores it (`.claude/plan.md`); the reply
