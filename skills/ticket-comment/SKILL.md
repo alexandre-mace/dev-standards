@@ -23,10 +23,13 @@ back to it.
   candidate with its title and last activity.
 - These tools exist only in the desktop app's Code tab. Elsewhere, say so and treat the
   comment as not found.
+- The reply opens on the verdict, before any work: found, with a link to the session, or
+  not found, with each string searched. Starting work without that line hides whether the
+  original session was missed.
 
 ## Found
 
-Unarchive the session if it is archived, then send it the comment with the ticket's link
+Unarchive the session if it is archived, then send it the comment with the ticket's title
 and one line on what is asked: a change, a question to answer, or a remark that needs no
 code. Report in one line with a link to the session, and stop: the work happens there.
 
@@ -36,5 +39,7 @@ have. A question gets its answer drafted for whoever asked, ready to paste under
 
 ## Not found
 
-The comment becomes a ticket of its own: run `/ticket` on it, with the original ticket as
-its context.
+Stop there and ask for the ticket's title as it was first pasted, unless it was searched
+already. A session missed costs the whole context the comment needed. Once the user
+confirms none exists, the comment becomes a ticket of its own: run `/ticket` on it, with
+the original ticket as its context.
