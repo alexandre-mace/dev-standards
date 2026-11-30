@@ -9,6 +9,8 @@ description: Takes a pasted ticket, feature or bug, and carries it to a branch r
 there is yours to organise. What "done" means, and the three decisions that belong to the
 user, are not.
 
+A comment on a ticket a session already handled goes to `/ticket-comment` first.
+
 ## Done means
 
 - **Understood.** `/investigate` wrote `.claude/plan.md` (`/diagnosing-bugs` for a bug), and its

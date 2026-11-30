@@ -1,0 +1,38 @@
+---
+name: ticket-comment
+description: Takes a comment left on a ticket already handled and hands it to the session that handled it, so the follow-up starts from that session's context instead of from zero. Triggers - a pasted comment or reply on a ticket, "on a un retour sur le ticket", "handle comment".
+---
+
+# Ticket comment
+
+`$ARGUMENTS` holds the comment, and usually the ticket's link or title with it.
+
+The session that handled the ticket knows what was decided, what was tested and what was
+left out. A new session rebuilding that from the diff loses all three, so the comment goes
+back to it.
+
+## Find the session
+
+- Search the transcripts of every session, archived ones included
+  (`search_session_transcripts`, `include_archived: true`), on the most distinctive string
+  first: the ticket's link or ID, then its title, then a phrase of the original request.
+- Several hits: the session that carried the ticket to a branch is the one, not a session
+  that only mentioned it. Still ambiguous, ask, naming each candidate with its title and
+  last activity.
+- These tools exist only in the desktop app's Code tab. Elsewhere, say so and treat the
+  comment as not found.
+
+## Found
+
+Unarchive the session if it is archived, then send it the comment with the ticket's link
+and one line on what is asked: a change, a question to answer, or a remark that needs no
+code. Report in one line with a link to the session, and stop: the work happens there.
+
+The session receiving it runs the follow-up as `/ticket` defines it. A change starts a new
+branch from `origin/main` when the first one is merged, and ships as the first one would
+have. A question gets its answer drafted for whoever asked, ready to paste under the comment.
+
+## Not found
+
+The comment becomes a ticket of its own: run `/ticket` on it, with the original ticket as
+its context.
