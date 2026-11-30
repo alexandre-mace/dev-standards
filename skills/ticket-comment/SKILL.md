@@ -14,11 +14,13 @@ back to it.
 ## Find the session
 
 - Search the transcripts of every session, archived ones included
-  (`search_session_transcripts`, `include_archived: true`), on the most distinctive string
-  first: the ticket's link or ID, then its title, then a phrase of the original request.
-- Several hits: the session that carried the ticket to a branch is the one, not a session
-  that only mentioned it. Still ambiguous, ask, naming each candidate with its title and
-  last activity.
+  (`search_session_transcripts`, `include_archived: true`), on the ticket's full title
+  exactly as it was pasted, then on a phrase of its text. The search reads what was typed,
+  never the sidebar title, and a fragment of a title ("DPC v3/4") matches every session
+  that ever named the topic.
+- Several hits: the one is the session whose snippet shows the ticket pasted as the
+  request, not a session that only mentioned it. Still ambiguous, ask, naming each
+  candidate with its title and last activity.
 - These tools exist only in the desktop app's Code tab. Elsewhere, say so and treat the
   comment as not found.
 
