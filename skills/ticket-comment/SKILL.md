@@ -1,6 +1,6 @@
 ---
 name: ticket-comment
-description: Takes a comment left on a ticket already handled and hands it to the session that handled it, so the follow-up starts from that session's context instead of from zero. Triggers - a pasted comment or reply on a ticket, "on a un retour sur le ticket", "handle comment".
+description: Takes a comment left on a ticket already handled, reads the session that handled it without reopening it, and carries the follow-up here from that session's context instead of from zero. Triggers - a pasted comment or reply on a ticket, "on a un retour sur le ticket", "handle comment".
 ---
 
 # Ticket comment
@@ -8,8 +8,8 @@ description: Takes a comment left on a ticket already handled and hands it to th
 `$ARGUMENTS` holds the comment, and usually the ticket's link or title with it.
 
 The session that handled the ticket knows what was decided, what was tested and what was
-left out. A new session rebuilding that from the diff loses all three, so the comment goes
-back to it.
+left out. A new session rebuilding that from the diff loses all three, so this one reads
+them from that session's transcript, then does the work itself.
 
 ## Find the session
 
@@ -29,11 +29,21 @@ back to it.
 
 ## Found
 
-Unarchive the session if it is archived, then send it the comment with the ticket's title
-and one line on what is asked: a change, a question to answer, or a remark that needs no
-code. Report in one line with a link to the session, and stop: the work happens there.
+Read the session, never wake it: no unarchiving, no message sent to it. Sent there, the
+work left this conversation, the session came back into the sidebar dragging its whole
+unrelated history, and the dry run asked for was skipped, since a peer's message is not
+the user's go.
 
-The session receiving it runs the follow-up as `/ticket` defines it. A change starts a new
+- Read it with `list_events`, which leaves it as it is, paging back with `before_uuid`
+  to where the ticket was pasted and through its debrief. Keep what was decided, tested
+  and left out.
+- Tool calls show there as « (called Bash) », without the command: take the commands
+  from the repository (the branch, `git log --grep`, the console command run) or from
+  `search_session_transcripts`, which reads tool output.
+- The work runs in that session's folder (its `cwd`), whatever folder this one opened in.
+
+Then run the follow-up here as `/ticket` defines it, with that context, every gate
+included: a dry run waits for the user's go in this conversation. A change starts a new
 branch from `origin/main` when the first one is merged, and ships as the first one would
 have. A question gets its answer drafted for whoever asked, ready to paste under the comment.
 

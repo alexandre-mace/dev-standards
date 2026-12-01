@@ -60,7 +60,7 @@ with how the compiler is enabled.
 | Skill | Purpose |
 |---|---|
 | `ticket` | Takes a ticket and runs the whole chain in order, stopping at the gates that need a human |
-| `ticket-comment` | Hands a comment on a ticket already handled back to the session that handled it, found by searching every transcript |
+| `ticket-comment` | Carries a comment on a ticket already handled from the context of the session that handled it, found by searching every transcript and read without reopening it |
 | `investigate` | Step 1: investigate, settle what the code can settle, name the tests owed, write `.claude/plan.md` |
 | `diagnosing-bugs` | Step 1 for a bug: reproduce, one hypothesis, instrument, root cause, regression test |
 | `quality` | Is it clean? Every mechanical check the stack mandates, tests and contract drift included |
