@@ -2196,6 +2196,13 @@ above give the details. `/gap-code` checks this list.
   'error'})` in MSW 3 (`onUnhandledRequest` in MSW 2). A request that falls through
   otherwise reaches the network or waits for its timeout, and the test passes on the
   caller's fallback.
+- [ ] **Vitest ≥ 5.1.0, and a reporter that fails a run where a test missed its setup
+  files**: 5.0.x did not re-evaluate the setup files of a non-isolated worker after a
+  `vitest related`, and its module cache carried that to the following runs
+  (vitest-dev/vitest#11586): no MSW, the DOM of the previous file, 23 to 42 of 345 tests
+  red on one project. Each setup file counts itself in `task.meta.setupFilesRan` from its
+  `beforeEach`, and the reporter (`assets/test-setup-guard.ts`) names the files short of
+  the count.
 - [ ] **One pass, under the CI's Node**: the latest of the major the workflow installs
   (`npx -y node@22 …`), since a test once broke only under 22.23. Not two full
   passes, one under each Node: Vitest is on the critical path, run alone. `npx -y`
