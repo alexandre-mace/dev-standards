@@ -2,7 +2,7 @@
 
 > One source of truth, no duplication, one pattern.
 >
-> **Last watch: 29 November 2026** (`/gap-sota`), start from this date on the next run. Reference versions verified: React 19.3.1, React Compiler 1.0 (native plugin-react 6.1 path, see §7), @vitejs/plugin-react 6.3 / Vite 8.4 (Rolldown; **≥ 8.3.7**, security), Symfony Reprise 1.4 (see §6), symfony/ux 3.8, TanStack Query 5.108, RHF 7.92 (v8 still in beta), Zod 4.6 (**≥ 4.6.6**, security), @hey-api/openapi-ts 0.99 (exact pin), Tailwind 4.3, shadcn (`Field` family; CLI 4.23, `cn` package), Vitest 5.1 (**≥ 5.0.5**, security, see §9), MSW 3.0 (see §9), Playwright 1.65, oxlint 1.95 (exact pin) with oxlint-tsgolint 7.0, Knip 6.49, TypeScript 7.0 (native, GA; 7.1 still in beta, see §8).
+> **Last watch: 3 December 2026** (`/gap-sota`), start from this date on the next run. Reference versions verified: React 19.3.1, React Compiler 1.0 (native plugin-react 6.1 path, see §7), @vitejs/plugin-react 6.3 / Vite 8.4 (Rolldown; **≥ 8.3.7**, security), Symfony Reprise 1.5 (see §6), symfony/ux 3.8, TanStack Query 5.108, RHF 7.92 (v8 still in beta), Zod 4.6 (**≥ 4.6.6**, security), @hey-api/openapi-ts 0.99 (exact pin), Tailwind 4.3, shadcn (`Field` family; CLI 4.23, `cn` package), Vitest 5.1 (**≥ 5.0.5**, security, see §9), MSW 3.0 (see §9), Playwright 1.65, oxlint 1.96 (exact pin) with oxlint-tsgolint 7.0, Knip 6.50, TypeScript 7.0 (native, GA; 7.1 still in beta, see §8).
 
 **React itself is documented once**, in `react/react-guidelines.md`: React 19, the
 compiler, shadcn and Base UI, the test doctrine. This file carries the Symfony seam.

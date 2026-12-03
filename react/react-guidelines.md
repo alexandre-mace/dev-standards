@@ -1,6 +1,6 @@
 # React Guidelines: what is true on every stack
 
-> **Last watch: 29 November 2026** (`/gap-sota`), start from this date on the next run. Reference versions verified: React 19.3.1, React Compiler 1.0, shadcn CLI 4.23 (Base UI 1.9 base, Vega style, `cn` package), lucide-react 1.x, oxlint 1.95 (its React Compiler rules), Vitest 5.1 (≥ 5.1.0), MSW 3.0, Playwright 1.65, axe-core 4.14.
+> **Last watch: 3 December 2026** (`/gap-sota`), start from this date on the next run. Reference versions verified: React 19.3.1, React Compiler 1.0, shadcn CLI 4.23 (Base UI 1.9 base, Vega style, `cn` package), lucide-react 1.x, oxlint 1.96 (its React Compiler rules), Vitest 5.1 (≥ 5.1.0), MSW 3.0, Playwright 1.65, axe-core 4.14.
 
 React runs on all three stacks, so what follows is written once here. Each stack's own
 file carries what genuinely differs: how the compiler is enabled, which form library, how

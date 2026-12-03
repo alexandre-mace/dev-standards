@@ -1,6 +1,6 @@
 # Symfony Guidelines
 
-> **Last watch: 29 November 2026** (`/gap-sota`), start from this date on the next run; the dated material of the watch (the next-version radar, the advisories behind each security floor, when a decision was last re-validated) is in `watch.md`. Reference versions verified: PHP: the newest minor CleverCloud publishes (at this watch 8.5.13, Clever's default since October 2026; floor 8.5; **security ≥ 8.5.13**; 8.6 on Clever but held back, see « PHP 8.5 » below), Symfony 8.2.0 (**security ≥ 8.1.12** on the 8.1 line; moving to 8.2: §14 « After a Symfony version bump »), Doctrine ORM 3.8 / doctrine-bundle 3.4 / DBAL 4.6 (**≥ 4.5.1**, see §8), PHPUnit 13.4 (≥ 13.4.4, security; ParaTest ≥ 7.26 requires it: see §13), PHPStan 2.3.7 (Turbo), PHP-CS-Fixer 3.95 (`@Symfony` ruleset; `@PHP8x5Migration`, `@PHP85Migration` being its deprecated alias), Foundry 2.17 (**≥ 2.10.3**), dama 8.8 (PHPUnit 13 supported), Eris 1.3, EasyAdmin 5.10 (**≥ 5.10.4 required**, security; ≥ 5.6 with ORM 3.7), Twig 3.31 (**≥ 3.31.1**, security), sentry-symfony 5.17, nelmio/api-doc-bundle 5.14, zenstruck/messenger-monitor-bundle 0.8, PostgreSQL 19 (19.0 on CleverCloud, where 18.7 stays the default; floor 17), Symfony Reprise 1.4 (Vite integration, see reactony §6), VichUploader 3.0.
+> **Last watch: 3 December 2026** (`/gap-sota`), start from this date on the next run; the dated material of the watch (the next-version radar, the advisories behind each security floor, when a decision was last re-validated) is in `watch.md`. Reference versions verified: PHP: the newest minor CleverCloud publishes (at this watch 8.5.13, Clever's default since October 2026; floor 8.5; **security ≥ 8.5.13**; 8.6 on Clever but held back, see « PHP 8.5 » below), Symfony 8.2.0 (**security ≥ 8.1.12** on the 8.1 line; moving to 8.2: §14 « After a Symfony version bump »), Doctrine ORM 3.8 / doctrine-bundle 3.4 / DBAL 4.6 (**≥ 4.5.1**, see §8), PHPUnit 13.4 (≥ 13.4.4, security; ParaTest ≥ 7.26 requires it: see §13), PHPStan 2.3.7 (Turbo), PHP-CS-Fixer 3.95 (`@Symfony` ruleset; `@PHP8x5Migration`, `@PHP85Migration` being its deprecated alias), Foundry 2.17 (**≥ 2.10.3**), dama 8.8 (PHPUnit 13 supported), Eris 1.3, EasyAdmin 5.10 (**≥ 5.10.4 required**, security; ≥ 5.6 with ORM 3.7), Twig 3.31 (**≥ 3.31.1**, security), sentry-symfony 5.17, nelmio/api-doc-bundle 5.14, zenstruck/messenger-monitor-bundle 0.8, PostgreSQL 19 (19.0 on CleverCloud, where 18.7 stays the default; floor 17), Symfony Reprise 1.5 (Vite integration, see reactony §6), VichUploader 3.0.
 
 ## Routing: what to read for which task
 
@@ -2204,7 +2204,7 @@ above give the details. `/gap-code` checks this list.
   `beforeEach`, and the reporter (`assets/test-setup-guard.ts`) names the files short of
   the count.
 - [ ] **One pass, under the CI's Node**: the latest of the major the workflow installs
-  (`npx -y node@22 …`), since a test once broke only under 22.23. Not two full
+  (`npx -y node@26 …`), since a test once broke only under 22.23. Not two full
   passes, one under each Node: Vitest is on the critical path, run alone. `npx -y`
   resolves the version from the registry on every run.
 - [ ] **`--maxWorkers="$(nproc)"` on the hosted CI**: Vitest's default is one worker fewer
@@ -2351,12 +2351,13 @@ script.
 
 - **pnpm**: the `packageManager` field, one version for the stack (corepack reads it on
   CleverCloud, pnpm itself on the machine, `pnpm/action-setup` in CI), its settings in
-  `pnpm-workspace.yaml`, which pnpm 11 reads instead of `package.json` and `.npmrc`.
-- **Node**: `.nvmrc` holds the major CleverCloud runs (`CC_NODE_VERSION`, 22 today), every
-  workflow reads it (`node-version-file: .nvmrc`), and `engines.node` gives the floor.
-  `CC_NODE_VERSION` is set on every CleverCloud app, production and preprod: CleverCloud
-  deletes `.nvmrc` at deploy, and without the variable the build takes its default Node,
-  which no longer ships corepack (Node 25 and later), so `corepack enable` fails.
+  `pnpm-workspace.yaml`, which pnpm reads since 11 instead of `package.json` and `.npmrc`.
+- **Node**: the active LTS, 26. `.nvmrc` holds the major CleverCloud runs
+  (`CC_NODE_VERSION`), every workflow reads it (`node-version-file: .nvmrc`), and
+  `engines.node` gives the floor. `CC_NODE_VERSION` is set on every CleverCloud app,
+  production and preprod: CleverCloud deletes `.nvmrc` at deploy, and the variable takes
+  precedence over `engines.node`. Node no longer ships corepack since 25, so the hook runs
+  `npm install -g corepack` before `corepack enable`; without it, `corepack enable` fails.
 - **PHP**: the `CC_PHP_VERSION` of the production app (« PHP 8.5 » above). A project whose
   production still runs an older minor keeps a CI job that holds the code to it, until
   production moves.

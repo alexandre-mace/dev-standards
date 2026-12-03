@@ -2,7 +2,7 @@
 
 > Dashboards, internal tools, simulators, products.
 >
-> **Last watch: 29 November 2026** (`/gap-sota`), start from this date on the next run.
+> **Last watch: 3 December 2026** (`/gap-sota`), start from this date on the next run.
 
 | Tool | Version | Notes |
 |---|---|---|
@@ -16,7 +16,7 @@
 | Vite | 8.4 | **Floor 8.3.7** (a remote code execution on a dev server exposed to the network, 10/11/2026, see `symfony-react/reactony.md` §6). With `@vitejs/plugin-react` 6.1+ for the native React Compiler path |
 | Tailwind | 4.3 | PostCSS, no `tailwind.config` |
 | Biome | 2.6 | Lint and format |
-| oxlint | 1.95 | The React Compiler rules only, which Biome does not port: `react/react-guidelines.md` §2 |
+| oxlint | 1.96 | The React Compiler rules only, which Biome does not port: `react/react-guidelines.md` §2 |
 | Vitest / Playwright | 5.1 / 1.65 | Vitest floor 5.0.5, and the migration notes, in `symfony-react/reactony.md` §9; 5.1.1 for Start's Vite plugin in the Vitest config (§5) |
 | Hosting | Vercel | Build output is portable, it can move elsewhere unchanged |
 

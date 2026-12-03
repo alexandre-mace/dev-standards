@@ -12,7 +12,7 @@ with no date to go stale; this file keeps the why and the when.
 - a floor that moves gets its advisories here, and the guideline its new number;
 - a decision checked again gets its new date.
 
-**Last watch: 29 November 2026.**
+**Last watch: 3 December 2026.**
 
 ## Security floors: the advisories behind them
 
@@ -47,10 +47,11 @@ with no date to go stale; this file keeps the why and the when.
   November added seventeen more on a single day. Re-validated on 29 November 2026: no
   FrankenPHP advisory since, while two of Symfony's of 25 November hit only HTTP workers
   under the CLI SAPI (CVE-2026-134792, CVE-2026-133762). Clever ships FrankenPHP 1.14
-  since 26 November. Re-assess at every watch.
+  since 26 November. Re-validated on 3 December 2026: still no FrankenPHP advisory since
+  5 November. Re-assess at every watch.
 - **No Rector, no Mago**: decided on 30 October 2026, Mago at 1.59. Re-validated on
-  29 November 2026 at Mago 1.61: its analyzer plugins still cover no Symfony container and
-  no Doctrine mapping.
+  3 December 2026 at Mago 1.62: its analyzer extensions (MANA 2.3) still cover no Symfony
+  container and no Doctrine mapping.
 
 ## Dates and issues to follow
 
@@ -60,17 +61,31 @@ with no date to go stale; this file keeps the why and the when.
   Clever packages no APCu, Redis nor Xdebug for 8.6 yet. PHPStan 2.3.7 (`MAX_PHP_VERSION
   = 80699`) and ParaTest 7.30 already support it. The trigger: a PHP-CS-Fixer release
   supporting 8.6 syntax (PHP-CS-Fixer#9954 runs its CI on 8.6, #9944 adds the tokenizer
-  support, both open on 30 November). Clever is not the laggard: on 30 November, Scalingo
+  support, both still open on 3 December). Clever is not the laggard: on 30 November, Scalingo
   had 8.6 since 20 November and Upsun since 25 November, Heroku and Laravel Cloud not
   yet.
-- **sentry-symfony 6.0** is in beta (6.0.0-beta2, 19 November 2026).
+- **sentry-symfony 6.0** is in beta (6.0.0-beta2, 19 November 2026, still the latest on
+  3 December).
+- **Node 26** became the stack's major on 3 December 2026: Node 22 ends on 30 April 2027,
+  26 is the active LTS since 28 October and Clever's default Node (26.13.1). Node ships no
+  corepack since 25, so the hook installs it from npm (`corepack` 0.36 supports 26). Not
+  yet seen on a Clever PHP build: the first project to move confirms that the global
+  install runs there. Since 1 December, Clever's `CC_NODE_VERSION` takes precedence over
+  `engines.node`.
 
 ## Symfony 8.3 radar
 
-Symfony 8.2.0 shipped on 28 November 2026 (8.1.13 the day before, bug fixes only). Its
-radar items became rules in `symfony-guidelines.md`, « Moving to 8.2 » in §14 and the
-sections they touch, or nothing where they change nothing we write. The 8.3 branch is
-read from the next watch on.
+Symfony 8.2.0 shipped on 28 November 2026; its radar items became rules in
+`symfony-guidelines.md` (« Moving to 8.2 » in §14). The 8.3 branch, read on 3 December
+2026 (`UPGRADE-8.3.md`):
+
+- **`PdoSessionHandler` creates its time columns as `BIGINT`** on PostgreSQL: an `INT`
+  column overflows on 19 January 2038, and saving a session whose expiry passes that date
+  fails. Existing tables are not changed; a table under Doctrine's schema tooling gets
+  the `ALTER` generated, a table created by hand needs it written. The Cache
+  (`DoctrineDbalAdapter`, `PdoAdapter`) and Lock (`DoctrineDbalStore`, `PdoStore`) tables
+  change the same way.
+- **`*` deprecated as a validation group name**, reserved for future use.
 
 Also worth watching, outside the core:
 

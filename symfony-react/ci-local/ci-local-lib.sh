@@ -501,11 +501,11 @@ ci_run() {
 # Under the latest Node of the CI's major (setup-node), whatever the machine's Node: a test
 # once broke under 22.23 only. One pass: Vitest is on the critical path. `npx -y` resolves
 # the version on the registry at each run. The major is CI_NODE_MAJOR, else the project's
-# `.nvmrc`, which every workflow reads too (`node-version-file`), else 22.
+# `.nvmrc`, which every workflow reads too (`node-version-file`), else 26.
 
 ci_node_major() {
     local major=${CI_NODE_MAJOR:-$(tr -d '[:space:]v' < "${ROOT:-.}/.nvmrc" 2> /dev/null)}
-    echo "${major:-22}"
+    echo "${major:-26}"
 }
 
 vitest() { npx -y "node@$(ci_node_major)" node_modules/vitest/vitest.mjs run; }
