@@ -1061,10 +1061,20 @@ public function geodata(#[MapQueryString] GeodataQuery $query): JsonResponse
 }
 ```
 
+**A route open to both anonymous and logged-in users takes two attributes split by `if:`**
+(8.2): the anonymous by IP, the members per user, with a larger quota. A request no
+condition matches is not limited at all, so the two conditions cover every case, and
+neither reads what the client sends (a header would let it pick its own limiter).
+
+```php
+#[RateLimit('anonymous_api', if: new Expression('!is_authenticated()'))]
+#[RateLimit('user_api', key: new Expression('current_user().getUserIdentifier()'), if: new Expression('is_authenticated()'))]
+```
+
 For calendar quotas (monthly, or daily aligned on midnight), use `anchor_at` on a fixed window (SF 8.1). On the frontend, `handleSdkError` must treat 429 as a non-422 error (a user-side retry is fine).
 
 Endpoints to rate-limit by default in a Symfony + React project:
-- `POST /api/profile/save` and other authenticated mutations (a loose limit, 60/min/user)
+- `POST /api/profile/save` and other authenticated mutations (a loose limit, 60/min/user, keyed on `current_user()`)
 - `POST /api/*/upload` (a tight limit, 10/min)
 - `GET /api/*/geodata` and external autocompletes (a loose limit, since a debounced frontend still calls them fast)
 - Endpoints hitting a paid API (OpenAI, Hubspot forms…)
@@ -1725,6 +1735,24 @@ when the mapper always writes « Situation : » right after the name. Assert the
 then assert in the same test that the text does appear when the condition holds, or count
 the occurrences (`assertSame(1, substr_count(…))`) instead of asserting a string absent.
 
+### Functional test of an asynchronous flow
+
+A route that dispatches to the `async` transport is tested through to its handler with
+`MessengerAssertionsTrait` (8.2, in `KernelTestCase` and so in `WebTestCase`), on an
+`in-memory://` transport under `when@test`:
+
+```php
+$client->jsonRequest('POST', '/api/exports', ['year' => 2026]);
+self::assertQueuedMessageCount(1, 'async', GenerateExport::class);
+
+static::consumeQueuedMessages('async'); // a real worker, with the app's bus and listeners
+ExportFactory::assert()->count(1);
+```
+
+Retries do not wait for their delay, and a handler that keeps failing throws its last
+exception into the test. Before 8.2, a worker built by hand turned that failure into an
+event, and the test stayed green over a broken handler.
+
 ### Functional test of a `StreamedResponse` (SSE)
 
 Two things behave differently from an ordinary response.
@@ -1828,9 +1856,9 @@ back the last response), the exact status, an element only that page renders, an
 console error. Under the old « less than 500 », an error page, a 404 and a redirect to
 the login page all passed.
 
-**The E2E server hashes passwords at the test cost.** Symfony's recipe lowers the hasher
-cost under `when@test`; an E2E server running in another environment wires the same
-values. At the production cost (bcrypt 13) one hash took 490 ms of a core, 90 % of the
+**The E2E server hashes passwords at the test cost.** Under `framework.test`, Symfony 8.2
+takes the lowest hasher cost by itself; an E2E server running in another environment,
+without `framework.test`, sets the same costs in its own config. At the production cost (bcrypt 13) one hash took 490 ms of a core, 90 % of the
 server time of a request that creates an account, and under a loaded local CI it missed a
 5 s assertion; at the test cost, the median of that request went from 1.02 s to 0.18 s
 under the same load.
@@ -2555,6 +2583,28 @@ helper of the same name is a fatal error at suite load, not a failing assertion.
 - A bundle option that selects services (`security.firewalls.*.stateless`,
   `router.utf8`…) resolves its env var at compile time: changing that variable means
   rebuilding the container, not restarting PHP.
+- An `access_control` rule takes one attribute: `roles: [ROLE_ADMIN, ROLE_SUPPORT]`, or
+  `roles` next to `allow_if`, is deprecated. Write a single `allow_if`
+  (`is_granted("ROLE_ADMIN") or is_granted("ROLE_SUPPORT")`) or a role both inherit;
+  splitting it into two rules does not work, since only the first matching rule applies.
+
+**And deletes what 8.2 does itself**, each removal in the same commit as the bump:
+
+- The `when@test` block that lowers the password hashers' cost, and
+  `validation.not_compromised_password: false`: under `framework.test`, Symfony takes the
+  lowest bcrypt and argon2 costs and accepts every password, unless the project sets them.
+- `auto_mapping` and the `mappings:` of `doctrine.yaml`, with the
+  `exclude: '../src/Entity/'` of `services.yaml`: the container tags the `#[ORM\Entity]`
+  classes it scans and DoctrineBundle 3.4 registers them. An entity directory still
+  excluded is no longer mapped.
+- The `cache.rate_limiter` cleared in a test's `setUp()`: the limiters are reset at the end
+  of each test. A limiter with its own `cache_pool` is not: it takes the
+  `kernel.test_state` tag on a service that clears it.
+- The email assertions placed before `followRedirect()`: `assertEmailCount()` and its
+  siblings now see every email of the test, whichever request sent it. A test expecting no
+  email after a second request counts the first one's too, and is rewritten.
+- A service set again in the container before each request of a test: the
+  `configure_container` closure of `createClient()` sets it after every kernel boot.
 
 ### Two local failures that are never the code
 
