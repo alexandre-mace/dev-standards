@@ -2998,6 +2998,14 @@ reflex for a transient failure. Two signatures worth recognising: cascading 429s
 GitHub (check its status page before reading your own diff), and build logs stopping dead
 mid-`pnpm install` with no error line, which is the builder being killed, not your code.
 
+### Sessions in the database set their own lifetime
+
+A deploy starts a fresh instance, so sessions live in PostgreSQL (`PdoSessionHandler`).
+That handler refuses on read any session idle longer than `session.gc_maxlifetime`, and
+Clever's php.ini leaves it at 1440 s: a user 24 minutes on a long form is logged out and
+their save comes back 401. Set `framework.session.gc_maxlifetime` (four hours covers a
+form filled in one go and a lunch break) with a test that pins it. Seen on three projects.
+
 ### The post-build hook, and where a data back-fill goes
 
 The post-build hook lives in one of two places, and a project says which in its
