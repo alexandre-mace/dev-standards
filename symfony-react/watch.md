@@ -58,7 +58,9 @@ with no date to go stale; this file keeps the why and the when.
 - **PHP 8.6**: on Clever since 26 November 2026 (8.6.0, `CC_PHP_VERSION=8.6`; 8.5 stays
   the default). Held back: PHP-CS-Fixer 3.95.32 declares `PHP_VERSION_SYNTAX_SUPPORTED =
   '8.5'`, master too, and refuses 8.6 without `setUnsupportedPhpVersionAllowed(true)`;
-  Clever packages no APCu, Redis nor Xdebug for 8.6 yet. PHPStan 2.3.7 (`MAX_PHP_VERSION
+  Clever packages no APCu, Redis nor Xdebug for 8.6 yet, and upstream has no stable
+  release to package on 3 December (APCu 5.1.28 dates from December 2025, phpredis is at
+  6.4.0RC2, Xdebug at 3.6.0alpha1). PHPStan 2.3.7 (`MAX_PHP_VERSION
   = 80699`) and ParaTest 7.30 already support it. The trigger: a PHP-CS-Fixer release
   supporting 8.6 syntax (PHP-CS-Fixer#9954 runs its CI on 8.6, #9944 adds the tokenizer
   support, both still open on 3 December). Clever is not the laggard: on 30 November, Scalingo
