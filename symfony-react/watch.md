@@ -68,6 +68,10 @@ with no date to go stale; this file keeps the why and the when.
   #9954, its CI on 8.6, was merged that day, and 3.95.33 shipped on 3 December without either). Clever is not the laggard: on 30 November, Scalingo
   had 8.6 since 20 November and Upsun since 25 November, Heroku and Laravel Cloud not
   yet.
+- **psalm/plugin-symfony 5.16** validates the container against an XSD older than
+  Symfony 8.2, which does not know `lazy_proxy` nor `env_closure`, and Psalm crashes
+  (6 December 2026). Until a release fixes it, the script that runs Psalm hands it a copy
+  of the container with those types rewritten to `service` and `string`.
 - **sentry-symfony 6.0** is in beta (6.0.0-beta2, 19 November 2026, still the latest on
   3 December).
 - **Node 26** became the stack's major on 3 December 2026: Node 22 ends on 30 April 2027,

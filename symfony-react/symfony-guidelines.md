@@ -2528,7 +2528,7 @@ composer require --dev vimeo/psalm psalm/plugin-symfony
 vendor/bin/psalm --taint-analysis
 ```
 
-**A silent taint run proves nothing until a witness speaks.** Measured on Psalm 7.8 with `psalm/plugin-symfony` 5.11: `$request->query->getString()`, `Request::toArray()` and `getContent()` were no source, and DBAL (`executeQuery`, `fetchAssociative`…), the ORM `QueryBuilder` (`andWhere`, `set`, `orderBy` and its direction…), the `Expr` methods (`eq`, `like`, `lower`…, all but `literal`) and `EntityManager::createQuery` were no SQL sink, so a request value concatenated into a query passed without a word. A project stub marks them (`@psalm-taint-source input`, `@psalm-taint-sink sql`), and a witness class, one sink per source and per sink family (`get`, `getString`, `toArray` and `getContent` to HTML, DBAL, the `QueryBuilder`, `Expr` and `createQuery` to SQL), must be reported at each of its sinks: the script that runs Psalm fails when the witness goes quiet. Psalm 7 also checks types in the same run: `errorLevel="8"` and scoped `issueHandlers` keep it on taint, PHPStan owning the types.
+**A silent taint run proves nothing until a witness speaks.** Measured on Psalm 7.8 with `psalm/plugin-symfony` 5.11: `$request->query->getString()`, `Request::toArray()` and `getContent()` were no source, and DBAL (`executeQuery`, `fetchAssociative`…), the ORM `QueryBuilder` (`andWhere`, `set`, `orderBy` and its direction…), the `Expr` methods (`eq`, `like`, `lower`…, all but `literal`) and `EntityManager::createQuery` were no SQL sink, so a request value concatenated into a query passed without a word. A project stub marks them (`@psalm-taint-source input`, `@psalm-taint-sink sql`), and a witness class, one sink per source and per sink family (`get`, `getString`, `toArray` and `getContent` to HTML, DBAL, the `QueryBuilder`, `Expr` and `createQuery` to SQL), must be reported at each of its sinks: the script that runs Psalm fails when the witness goes quiet. `loadLibraryPlugins="false"` in `psalm.xml`: since 7.29 Psalm loads the plugins its libraries ship, and the Doctrine one's stubs override the project stub's SQL sinks. Psalm 7 also checks types in the same run: `errorLevel="8"` and scoped `issueHandlers` keep it on taint, PHPStan owning the types.
 
 ### Composer audit: vulnerabilities
 
@@ -2597,6 +2597,18 @@ helper of the same name is a fatal error at suite load, not a failing assertion.
   `roles` next to `allow_if`, is deprecated. Write a single `allow_if`
   (`is_granted("ROLE_ADMIN") or is_granted("ROLE_SUPPORT")`) or a role both inherit;
   splitting it into two rules does not work, since only the first matching rule applies.
+- `cache.rate_limiter` moves back to `cache.app` without a word: the RateLimiterBundle
+  defines it with `parent: cache.app` after `framework.cache.pools` is read, so a pool
+  declared there is overridden, and login throttling counts on each instance's disk again,
+  reset by every deploy. Declare it under `services:` in `cache.yaml` (`parent:
+  cache.adapter.doctrine_dbal`, `tags: [cache.pool]`), which loads after the bundles, and
+  check it with `debug:container cache.rate_limiter`.
+- `#[IsCsrfTokenValid]` throws `Security\Http\Exception\InvalidCsrfTokenException`, a 403
+  `HttpException`, instead of the authentication exception that sent the user to the login
+  page: decide what a user with an expired token sees and handle it in a `kernel.exception`
+  listener, or every expired form becomes a Sentry error.
+- `loginUser()` reads the clock: a test replaces `clock` before calling it, or moves it
+  with `get('clock')->modify()`.
 
 **And deletes what 8.2 does itself**, each removal in the same commit as the bump:
 
