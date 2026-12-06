@@ -78,9 +78,9 @@ with no date to go stale; this file keeps the why and the when.
   `engines.node`.
 
 - **Clever's shared PostgreSQL cluster** (the free `dev` plan, Paris) was still on 18.6 on
-  6 December 2026, below the 18.7 floor; only a dedicated plan (XXS Tiny Space) reaches
-  18.7 now. A preprod on the `dev` plan waits for Clever to upgrade the cluster, by
-  decision on 6 December 2026: check its version at every watch.
+  6 December 2026, below the 18.7 floor, and the API offers it in major 18 only, while
+  dedicated plans reach 19. Decided that day: a preprod takes a dedicated plan
+  (XXS Tiny Space) rather than wait for Clever (`symfony-guidelines.md` §14).
 
 ## Symfony 8.3 radar
 

@@ -2394,7 +2394,10 @@ script.
   `clever env`), in `server_version`, every `serverVersion=` of the `.env` files, the CI
   service image and the compose file. A CI on 15 against a production on 18 tests another
   server: PostgreSQL 18 changed the SQLSTATE of a refused `ON DELETE RESTRICT` (23001),
-  which DBAL maps to `ForeignKeyConstraintViolationException` only from 4.5.1 (§8).
+  which DBAL maps to `ForeignKeyConstraintViolationException` only from 4.5.1 (§8). The
+  preprod add-on is on a dedicated plan (XXS Tiny Space), never Clever's free `dev` plan:
+  that is a shared cluster whose version Clever alone moves, so it lags the security
+  floor and cannot follow production to its next major (`watch.md`).
 
 **The same documents in the same places**: `AGENTS.md` names these commands in a
 « Commands » section and lists only what the project adds; `docs/tests-et-ci.md` describes
