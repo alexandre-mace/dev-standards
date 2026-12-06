@@ -1,0 +1,3 @@
+[
+  "0 3 * * * $ROOT/bin/console app:analytics"
+]

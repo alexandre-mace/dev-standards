@@ -59,7 +59,7 @@ keeps an old occurrence passes. In a merge, a file the other branch renamed is n
 | Kind | Rules |
 |---|---|
 | fichier | `tiret-long`, `point-median`, `faute`, `trait-union`, `entite-html`, `diacritique-invisible`, `identifiant-constat`, `classe-inexistante`, `libelle-anglais`, `label-natif`, `case-native`, `main-ilot`, `boite-native`, `balise-en-chaine`, `pourcentage-colle`, `target-blank`, `hote-tiers`, `cdn-webflow`, `emoji-gabarit`, `emoji-stimulus`, `url-feve`, `contact-feve`, `chemin-relatif`, `choice-litteral`, `id-sans-borne`, `docblock-double`, `methode-depot`, `sommeil-test`, `gitignore-src`, `relance-a-la-main`, `image-sans-mime`, `mot-de-passe-en-caracteres`, `succes-sans-contenu`, `guillemets-anglais`, `guillemets-droits`, `capitale-sans-accent`, `ponctuation-detachee`, `icone-racine`, `main-gabarit`, `script-en-ligne`, `classe-en-morceaux`, `map-query-statut`, `ancre-sans-d`, `find-all`, `accord-parenthese`, `guillemets-message` |
-| ajout | `identifiant-audit`, `faute-recente`, `couleur-brute`, `blanc-noir`, `rgba`, `formulaire-twig`, `strict-types`, `classe-finale`, `commentaire-anglais`, `anglicisme`, `points-suspension`, `label-orphelin`, `contour-sans-anneau`, `couleur-litterale`, `contenu-attenue`, `hauteur-vh`, `taille-maison`, `chart-gabarit`, `style-en-ligne`, `non-applicable`, `balise-console`, `document-introuvable`, `guillemets-espace`, `milliers-espace`, `pourcentage-espace`, `ponctuation-espace`, `requete-a-la-main`, `assert-php` |
+| ajout | `identifiant-audit`, `faute-recente`, `couleur-brute`, `blanc-noir`, `rgba`, `formulaire-twig`, `strict-types`, `classe-finale`, `commentaire-anglais`, `anglicisme`, `points-suspension`, `label-orphelin`, `contour-sans-anneau`, `couleur-litterale`, `contenu-attenue`, `hauteur-vh`, `taille-maison`, `chart-gabarit`, `style-en-ligne`, `non-applicable`, `balise-console`, `document-introuvable`, `guillemets-espace`, `milliers-espace`, `pourcentage-espace`, `ponctuation-espace`, `requete-a-la-main`, `assert-php`, `emoji-ilot`, `turbo-drive`, `controleur-stimulus`, `commande-invocable`, `colonne-string`, `cron-json`, `base-radix`, `cn-paquet`, `compilateur-eslint`, `reglage-pnpm`, `audit-pnpm` |
 
 A **fichier** rule can read only the added lines of some paths, where the projects still
 hold old occurrences (`addedOnly`, shown by `--rules`): `target-blank` and `trait-union` in
@@ -114,6 +114,17 @@ four words or more, once its code spans, URLs, double-quoted citations, phpdoc t
 variables are set aside. It is a measure, not a parser: on one project's `assets/` and
 `templates/`, it found 493 lines before their translation, and the 30 sampled were all real
 English comments. A third-party text quoted as is takes an exception.
+
+Five rules read the manifests and the CI rather than the code: `base-radix` (`package.json`
+and the `style` of `components.json`), `cn-paquet` and `compilateur-eslint`
+(`package.json`), `reglage-pnpm` (`pnpm-workspace.yaml`), `audit-pnpm`
+(`.github/workflows/`, `bin/ci-local`). `cron-json` reports each cron of
+`clevercloud/cron.json`, so a cron added to an old file is refused too. `emoji-ilot` reads
+the JSX text and the attributes a screen reader announces, not a string handed to a
+component as data (`emoji="🌾"`), which that component may hide. These, with `turbo-drive`,
+`controleur-stimulus`, `commande-invocable` and `colonne-string`, are **ajout**: when they
+came, the three projects held 19 `colonne-string`, 2 `cron-json`, 4 `audit-pnpm`, and none
+of the others.
 
 A rule that holds for one project only stays out of the script. `cta-je` (a button in
 « Je ») stays in the design system of the project that wants it: another asks for the

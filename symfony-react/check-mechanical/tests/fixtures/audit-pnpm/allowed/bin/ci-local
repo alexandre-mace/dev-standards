@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# pnpm audit --prod laisserait Vite de côté
+pnpm_audit() { pnpm audit; }
+pnpm install --prod && pnpm build

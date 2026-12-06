@@ -1,0 +1,7 @@
+{
+  "description": "Base UI, sans radix-ui ni react-aria",
+  "dependencies": {
+    "@base-ui/react": "^1.2.0",
+    "cn": "^1.0.0"
+  }
+}

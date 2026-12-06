@@ -1,0 +1,4 @@
+# Ne jamais écrire minimumReleaseAge: 0, ni trustPolicy: no-downgrade.
+minimumReleaseAge: 1440
+audit:
+  level: high

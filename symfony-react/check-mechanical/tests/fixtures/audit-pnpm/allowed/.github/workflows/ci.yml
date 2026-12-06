@@ -1,0 +1,6 @@
+# Plus de `pnpm audit --prod` : les devDependencies comptent.
+jobs:
+  audit:
+    steps:
+      - name: pnpm audit
+        run: pnpm audit

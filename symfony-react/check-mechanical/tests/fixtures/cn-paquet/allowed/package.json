@@ -1,0 +1,6 @@
+{
+  "//": "cn remplace clsx et tailwind-merge",
+  "dependencies": {
+    "cn": "^1.0.0"
+  }
+}

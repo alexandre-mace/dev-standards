@@ -991,6 +991,82 @@ function orphanLabels(string $content, string $path): array
 }
 
 /**
+ * Un emoji d'îlot React qu'un lecteur d'écran lit : dans le texte JSX (une expression
+ * simple comprise, `{"📍"}`) ou un attribut qu'il annonce (`aria-label`, `title`, `alt`,
+ * `placeholder`), hors d'un élément masqué (`aria-hidden`, `aria-hidden="true"`,
+ * `aria-hidden={true}`) ou nommé (`role="img"` et `aria-label`) qui ne tient que lui. Une
+ * chaîne passée en donnée n'est pas lue : la prop `emoji="🌾"` d'un composant qui la
+ * masque, les confettis d'un canevas.
+ *
+ * @return list<array{int, string}>
+ */
+function visibleEmojiInJsx(string $content, string $path): array
+{
+    $code = blank(withoutComments($content, $path), '/<([a-z]+)\b(?:[^>]*?\baria-hidden(?:=(?:["\']true["\']|\{true\}))?(?=[\s>\/])|(?=[^>]*\brole=["\']img["\'])(?=[^>]*\baria-label=))[^>]*>[^<]*<\/\1>/', $path);
+    // Seuls le texte entre deux balises et les attributs lus restent ; le `>` d'une flèche
+    // (`=>`) n'ouvre pas de texte.
+    $read = (string) preg_replace('/[^\n]/', ' ', $code);
+    if (preg_match_all('/(?<!=)>(?:[^<>{}]|\{[^{}<>]*\})*<|\b(?:aria-label|title|alt|placeholder)=(["\'])[^"\'\n]*\1/', $code, $all, \PREG_OFFSET_CAPTURE)) {
+        foreach ($all[0] as [$zone, $offset]) {
+            $read = substr_replace($read, $zone, $offset, \strlen($zone));
+        }
+    }
+
+    return matches(EMOJI, $content, $read);
+}
+
+/**
+ * Un `#[ORM\Column]` qui écrit `type: 'string'` (ou `Types::STRING`) au-dessus d'une
+ * propriété typée `string` : Doctrine ORM 3 le déduit du type PHP. La propriété est la
+ * première ligne sous l'attribut, passé les autres attributs et les commentaires.
+ *
+ * @return list<array{int, string}>
+ */
+function redundantStringColumns(string $content): array
+{
+    $searched = withoutPhpComments($content);
+
+    return refusedCalls(
+        '/#\[\s*(?:ORM\\\\)?Column\(/',
+        $content,
+        $searched,
+        static function (string $arguments, int $end) use ($searched): bool {
+            if (!preg_match('/\btype\s*:\s*(?:[\'"]string[\'"]|(?:\\\\?(?:\w+\\\\)*)?Types::STRING\b)/', $arguments)) {
+                return false;
+            }
+            foreach (\array_slice(explode("\n", substr($searched, $end)), 1, 8) as $line) {
+                $line = ltrim($line);
+                if ('' === $line || preg_match('~^(?:#\[|//|/?\*|[)\]])~', $line)) {
+                    continue;
+                }
+
+                return (bool) preg_match('/^(?:(?:public|protected|private|readonly)(?:\(set\))?\s+)+(?:\?string|string\|null|null\|string|string)\s+\$/', $line);
+            }
+
+            return false;
+        },
+    );
+}
+
+/**
+ * Une commande écrite à l'ancienne : la classe qui hérite de `Command` dans un fichier qui
+ * définit `execute()`, et les `getDefaultName()` / `getDefaultDescription()` que Symfony 8
+ * a retirés.
+ *
+ * @return list<array{int, string}>
+ */
+function inheritedCommands(string $content): array
+{
+    $searched = withoutPhpComments($content);
+    $hits = matches('/\bfunction\s+getDefault(?:Name|Description)\s*\(/', $content, $searched);
+    if (preg_match('/\bfunction\s+execute\s*\(/', $searched)) {
+        $hits = [...$hits, ...matches('/\bextends\s+\\\\?(?:Symfony\\\\Component\\\\Console\\\\Command\\\\)?Command\b/', $content, $searched)];
+    }
+
+    return sortedByLine($hits);
+}
+
+/**
  * The matches of the pattern whose whole line does not match `$unless`: a class that removes
  * the outline is fine when its line also draws a ring.
  *
@@ -1642,6 +1718,34 @@ function rules(): array
             'kind' => 'fichier',
             'find' => static fn (string $c, string $p): array => matches(EMOJI, $c, withoutComments($c, $p)),
         ],
+        'emoji-ilot' => [
+            'message' => 'emoji dans le texte d\'un îlot ou un attribut lu (`aria-label`, `title`, `alt`) : un lecteur d\'écran le lit avant le mot ; seul dans un `<span aria-hidden="true">`, ou nommé (`role="img"` et `aria-label`) s\'il porte un sens (react-guidelines §6)',
+            'ext' => ['tsx'],
+            'paths' => '#^assets/#',
+            'except' => $tests,
+            'kind' => 'ajout',
+            'find' => static fn (string $c, string $p): array => visibleEmojiInJsx($c, $p),
+        ],
+        'turbo-drive' => [
+            'message' => '`data-turbo="true"` dans un gabarit : Turbo Drive reste coupé, sa navigation remonte les îlots React et perd leur état (reactony §6) ; une décision explicite de le rallumer porte son exception',
+            'ext' => ['twig'],
+            'paths' => '#^templates/#',
+            'kind' => 'ajout',
+            'find' => static fn (string $c, string $p): array => matches('/\bdata-turbo\s*=\s*["\']true["\']/', $c, withoutComments($c, $p)),
+        ],
+        'controleur-stimulus' => [
+            'message' => 'nouveau contrôleur Stimulus : un îlot React (reactony §6), un comportement qui ne rend rien étant un îlot qui rend `null` ; Stimulus ne sert qu\'à monter les îlots',
+            'ext' => ['ts', 'tsx', 'js', 'mjs'],
+            'paths' => '#^assets/#',
+            'except' => $tests,
+            'kind' => 'ajout',
+            // Reprise enregistre seul les fichiers d'assets/controllers/ ; ailleurs, un
+            // `app.register()` en enregistre un, sauf le contrôleur des îlots lui-même.
+            'find' => static fn (string $c, string $p): array => sortedByLine([
+                ...(str_starts_with($p, 'assets/controllers/') ? matches('/\bclass\s+(?:\w+\s+)?extends\s+Controller\b/', $c, withoutComments($c, $p)) : []),
+                ...matches('/\b\w+\.register\(\s*[\'"](?!symfony--ux-react--react[\'"])[\w-]+[\'"]\s*,/', $c, withoutComments($c, $p)),
+            ]),
+        ],
 
         // The organisation's addresses, in one place.
         'url-feve' => [
@@ -1857,6 +1961,70 @@ function rules(): array
             'paths' => '#^(src|templates|assets|tests|e2e|config|translations|scripts|bin|\.github|\.husky)/#',
             'kind' => 'fichier',
             'find' => static fn (string $c): array => missingDocuments($c),
+        ],
+        'commande-invocable' => [
+            'message' => 'commande qui hérite de `Command` et définit `execute()`, ou `getDefaultName()` / `getDefaultDescription()` retirées en Symfony 8 : le motif invocable, `#[AsCommand(name:, description:)]`, la logique dans `__invoke()` et les paramètres en `#[Argument]` / `#[Option]`',
+            'ext' => ['php'],
+            'paths' => '#^src/#',
+            'kind' => 'ajout',
+            'find' => static fn (string $c): array => inheritedCommands($c),
+        ],
+        'colonne-string' => [
+            'message' => '`#[ORM\Column(type: \'string\')]` ou `Types::STRING` sur une propriété typée `string` : Doctrine ORM 3 le déduit du type PHP, retirer `type:` ; un type explicite seulement quand PHP ne suffit pas (`text`)',
+            'ext' => ['php'],
+            'paths' => '#^src/#',
+            'kind' => 'ajout',
+            'find' => static fn (string $c): array => redundantStringColumns($c),
+        ],
+        'cron-json' => [
+            'message' => 'cron déclaré dans clevercloud/cron.json : `#[AsCronTask]` sur la commande, que le Scheduler rend observable (symfony-guidelines §17)',
+            'ext' => ['json'],
+            'paths' => '#^clevercloud/cron\.json$#',
+            'kind' => 'ajout',
+            // Chaque cron est une chaîne : en ajouter un au fichier est refusé comme le créer.
+            'find' => static fn (string $c): array => matches('/"(?:[^"\\\\\n]|\\\\.)+"/', $c),
+        ],
+
+        // Les dépendances et leurs réglages.
+        'base-radix' => [
+            'message' => 'Radix ou React Aria (dépendance, ou `style` de components.json en `radix-*`, `aria-*`, `new-york`) : Base UI seul, jamais deux bases dans un projet (react-guidelines §3)',
+            'ext' => ['json'],
+            'paths' => '#^(?:package|components)\.json$#',
+            'kind' => 'ajout',
+            'find' => static fn (string $c, string $p): array => matches(
+                'components.json' === $p
+                    ? '/^\s*"style"\s*:\s*"(?:radix-|aria-|new-york)/m'
+                    : '/^\s*"(?:@radix-ui\/[^"]+|radix-ui|react-aria(?:-[^"]+)?|@react-aria\/[^"]+)"\s*:/m',
+                $c,
+            ),
+        ],
+        'cn-paquet' => [
+            'message' => '`clsx` ou `tailwind-merge` en dépendance : `cn` vient du paquet `cn` (`export { cn } from "cn"`), `npx shadcn@latest migrate cn` puis retirer les deux (react-guidelines §3)',
+            'ext' => ['json'],
+            'paths' => '#^package\.json$#',
+            'kind' => 'ajout',
+            'find' => static fn (string $c): array => matches('/^\s*"(?:clsx|tailwind-merge)"\s*:/m', $c),
+        ],
+        'compilateur-eslint' => [
+            'message' => '`eslint-plugin-react-compiler` en dépendance : le paquet est gelé, les règles du compilateur passent par les `react/*` natifs d\'oxlint (reactony §8)',
+            'ext' => ['json'],
+            'paths' => '#^package\.json$#',
+            'kind' => 'ajout',
+            'find' => static fn (string $c): array => matches('/^\s*"eslint-plugin-react-compiler"\s*:/m', $c),
+        ],
+        'reglage-pnpm' => [
+            'message' => '`minimumReleaseAge: 0` ou `trustPolicy: no-downgrade` dans pnpm-workspace.yaml : le jour d\'attente laisse le temps de repérer une version détournée, ne jamais le mettre à 0 ; `trustPolicy` en plus fait échouer les mises à jour d\'un paquet transitif qui a changé sa façon de publier (react-guidelines §4)',
+            'ext' => ['yaml'],
+            'paths' => '#^pnpm-workspace\.yaml$#',
+            'kind' => 'ajout',
+            'find' => static fn (string $c, string $p): array => matches('/^\s*minimumReleaseAge\s*:\s*([\'"]?)0\1\s*$|^\s*trustPolicy\s*:\s*[\'"]?no-downgrade\b/m', $c, withoutComments($c, $p)),
+        ],
+        'audit-pnpm' => [
+            'message' => '`pnpm audit` avec `--prod` ou `--audit-level` : les planchers de Vite et Vitest vivent dans les devDependencies, que rien d\'autre ne surveille ; `pnpm audit` seul, le niveau dans la section `audit` de pnpm-workspace.yaml (`level: high`)',
+            'ext' => ['yml', 'yaml', ''],
+            'paths' => '#^(?:\.github/workflows/[^/]+\.ya?ml|bin/ci-local)$#',
+            'kind' => 'ajout',
+            'find' => static fn (string $c, string $p): array => matches('/\bpnpm\s+audit\b[^\n;&|]*?\s(?:--prod|-P|--audit-level)(?![\w-])/', $c, withoutComments($c, $p)),
         ],
         'gitignore-src' => [
             'message' => '`.gitignore` sous src/ : le dépôt n\'a qu\'un .gitignore de code, à la racine',
