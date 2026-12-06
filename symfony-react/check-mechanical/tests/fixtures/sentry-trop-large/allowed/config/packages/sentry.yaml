@@ -1,0 +1,11 @@
+when@prod:
+    sentry:
+        options:
+            # Jamais `- HttpException` : trop large.
+            ignore_exceptions:
+                - 'Symfony\Component\HttpKernel\Exception\NotFoundHttpException'
+                - 'Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException'
+            in_app_exclude:
+                - Exception
+    monolog:
+        - Exception

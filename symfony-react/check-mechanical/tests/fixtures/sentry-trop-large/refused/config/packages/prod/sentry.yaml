@@ -1,0 +1,3 @@
+sentry:
+    options:
+        ignore_exceptions: ['Symfony\Component\HttpKernel\Exception\NotFoundHttpException', '\Exception']

@@ -1016,36 +1016,143 @@ function visibleEmojiInJsx(string $content, string $path): array
 }
 
 /**
- * Un `#[ORM\Column]` qui écrit `type: 'string'` (ou `Types::STRING`) au-dessus d'une
- * propriété typée `string` : Doctrine ORM 3 le déduit du type PHP. La propriété est la
- * première ligne sous l'attribut, passé les autres attributs et les commentaires.
+ * Un `#[ORM\Column]` qui écrit le type que Doctrine ORM 3 déduit du type PHP de la
+ * propriété : `string` (ou `Types::STRING`) sur un `string`, `integer` sur un `int`,
+ * `boolean` sur un `bool`. La propriété est la première ligne sous l'attribut, passé les
+ * autres attributs et les commentaires. `smallint` sur un `int`, `text` sur un `string`
+ * disent ce que PHP ne dit pas : ils passent.
  *
  * @return list<array{int, string}>
  */
-function redundantStringColumns(string $content): array
+function redundantColumnTypes(string $content): array
 {
     $searched = withoutPhpComments($content);
+    $phpTypes = ['string' => 'string', 'integer' => 'int', 'boolean' => 'bool'];
 
     return refusedCalls(
         '/#\[\s*(?:ORM\\\\)?Column\(/',
         $content,
         $searched,
-        static function (string $arguments, int $end) use ($searched): bool {
-            if (!preg_match('/\btype\s*:\s*(?:[\'"]string[\'"]|(?:\\\\?(?:\w+\\\\)*)?Types::STRING\b)/', $arguments)) {
+        static function (string $arguments, int $end) use ($searched, $phpTypes): bool {
+            if (!preg_match('/\btype\s*:\s*(?:[\'"](string|integer|boolean)[\'"]|(?:\\\\?(?:\w+\\\\)*)?Types::(STRING|INTEGER|BOOLEAN)\b)/', $arguments, $type)) {
                 return false;
             }
+            $php = $phpTypes[strtolower(($type[2] ?? '') ?: $type[1])];
             foreach (\array_slice(explode("\n", substr($searched, $end)), 1, 8) as $line) {
                 $line = ltrim($line);
                 if ('' === $line || preg_match('~^(?:#\[|//|/?\*|[)\]])~', $line)) {
                     continue;
                 }
 
-                return (bool) preg_match('/^(?:(?:public|protected|private|readonly)(?:\(set\))?\s+)+(?:\?string|string\|null|null\|string|string)\s+\$/', $line);
+                return (bool) preg_match('/^(?:(?:public|protected|private|readonly)(?:\(set\))?\s+)+(?:\?'.$php.'|'.$php.'\|null|null\|'.$php.'|'.$php.')\s+\$/', $line);
             }
 
             return false;
         },
     );
+}
+
+/**
+ * Une boucle de relance écrite autour d'un appel HTTP : un `while` ou un `for` dont la
+ * condition nomme un compteur d'essais (`$attempt`, `$retries`, `$maxTries`,
+ * `MAX_ATTEMPTS`) et dont le corps (celui d'un `do … while` compris) appelle
+ * `->request(`. Une boucle de pagination (`while (null !== $next)`) n'en nomme pas, une
+ * relance autour d'une requête SQL ou d'un navigateur n'appelle pas `->request(` : elles
+ * passent. `$entries` n'est pas `tries`.
+ *
+ * @return list<array{int, string}>
+ */
+function retryLoops(string $content): array
+{
+    $searched = withoutPhpComments($content);
+    if (!str_contains($searched, '->request(')) {
+        return [];
+    }
+    $counter = '/(?<![A-Za-z])(?i:attempts?|retry|retries|tries)(?![a-z])|(?<=[a-z])(?:Attempts?|Retry|Retries|Tries)(?![a-z])/';
+
+    return refusedCalls(
+        '/\b(?:while|for)\s*\(/',
+        $content,
+        $searched,
+        static function (string $condition, int $end) use ($searched, $counter): bool {
+            if (!preg_match($counter, $condition)) {
+                return false;
+            }
+            if (preg_match('/\G\s*\{/', $searched, $brace, 0, $end)) {
+                $body = enclosing($searched, $end + \strlen($brace[0]) - 1, '{', '}');
+            } else {
+                // `do { … } while (…);` : le bloc qui précède le `while`.
+                $before = rtrim(substr($searched, 0, $end - \strlen($condition)));
+                $before = rtrim((string) preg_replace('/while\s*$/', '', $before));
+                $body = str_ends_with($before, '}') ? enclosing($searched, \strlen($before) - 2, '{', '}') : null;
+            }
+
+            return null !== $body && str_contains($body, '->request(');
+        },
+    );
+}
+
+/**
+ * Une classe d'ObjectMapper source, `#[Map]` posé sur la classe sans `source:` (celui-là
+ * se pose sur la cible, une entité), qui porte un constructeur, une propriété `readonly`
+ * ou une valeur `= null` : une propriété absente du JSON doit rester non initialisée pour
+ * que la mise à jour partielle la saute. Un DTO sur la condition `IsNotNull`, l'autre
+ * forme admise, passe.
+ *
+ * @return list<array{int, string}>
+ */
+function initializedMappedPayloads(string $content): array
+{
+    $searched = withoutPhpComments($content);
+    if (str_contains($searched, 'IsNotNull')
+        || !preg_match('/#\[\s*Map\((?![^)]*\bsource\s*:)[^\]]*\]\s*(?:#\[[^\]]*\]\s*)*(?:(?:final|abstract|readonly)\s+)*class\b/', $searched)) {
+        return [];
+    }
+
+    return matches(
+        '/\breadonly\b|\bfunction\s+__construct\s*\(|^\s*(?:(?:public|protected|private)(?:\(set\))?\s+)+[?\w\\\\|]+\s+\$\w+\s*=\s*null\b/m',
+        $content,
+        $searched,
+    );
+}
+
+/**
+ * Une classe trop large sous `ignore_exceptions` de la configuration de Sentry : une
+ * classe parente (`HttpException`, `\Exception`, `\Throwable`…) écarte avec elle les bugs
+ * qu'elle couvre. La liste en blocs (`- 'App\…'`) comme en ligne (`[…]`), le nom court
+ * comme le nom complet.
+ *
+ * @return list<array{int, string}>
+ */
+function broadIgnoredExceptions(string $content, string $path): array
+{
+    $searched = withoutComments($content, $path);
+    $lines = explode("\n", $searched);
+    $broad = '[\'"]?\\\\{0,2}(?:[\w]+\\\\{1,2})*(?:HttpException|HttpExceptionInterface|Exception|Throwable|Error|RuntimeException|ErrorException)[\'"]?';
+    $out = [];
+    foreach ($lines as $i => $line) {
+        if (!preg_match('/^(\s*)ignore_exceptions\s*:(.*)$/', $line, $key)) {
+            continue;
+        }
+        if (preg_match('/(?:\[|,)\s*'.$broad.'\s*(?=[,\]])/', $key[2])) {
+            $out[] = [$i + 1, explode("\n", $content)[$i] ?? ''];
+        }
+        $indent = \strlen($key[1]);
+        for ($j = $i + 1, $n = \count($lines); $j < $n; ++$j) {
+            if ('' === trim($lines[$j])) {
+                continue;
+            }
+            preg_match('/^(\s*)(-?)/', $lines[$j], $item);
+            if (\strlen($item[1]) < $indent || (\strlen($item[1]) === $indent && '-' !== $item[2])) {
+                break;
+            }
+            if (preg_match('/^\s*-\s*'.$broad.'\s*$/', $lines[$j])) {
+                $out[] = [$j + 1, explode("\n", $content)[$j] ?? ''];
+            }
+        }
+    }
+
+    return $out;
 }
 
 /**
@@ -1727,11 +1834,12 @@ function rules(): array
             'find' => static fn (string $c, string $p): array => visibleEmojiInJsx($c, $p),
         ],
         'turbo-drive' => [
-            'message' => '`data-turbo="true"` dans un gabarit : Turbo Drive reste coupé, sa navigation remonte les îlots React et perd leur état (reactony §6) ; une décision explicite de le rallumer porte son exception',
-            'ext' => ['twig'],
-            'paths' => '#^templates/#',
+            'message' => 'Turbo Drive rallumé (`data-turbo="true"` dans un gabarit, `Turbo.session.drive = true` dans un script) : il reste coupé, sa navigation remonte les îlots React et perd leur état (reactony §6) ; une décision explicite de le rallumer porte son exception',
+            'ext' => ['twig', 'ts', 'tsx', 'js', 'mjs'],
+            'paths' => '#^(templates|assets)/#',
+            'except' => $tests,
             'kind' => 'ajout',
-            'find' => static fn (string $c, string $p): array => matches('/\bdata-turbo\s*=\s*["\']true["\']/', $c, withoutComments($c, $p)),
+            'find' => static fn (string $c, string $p): array => matches('/\bdata-turbo\s*=\s*["\']true["\']|\bTurbo\.session\.drive\s*=\s*true\b/', $c, withoutComments($c, $p)),
         ],
         'controleur-stimulus' => [
             'message' => 'nouveau contrôleur Stimulus : un îlot React (reactony §6), un comportement qui ne rend rien étant un îlot qui rend `null` ; Stimulus ne sert qu\'à monter les îlots',
@@ -1829,7 +1937,7 @@ function rules(): array
             'find' => static fn (string $c, string $p): array => matches('/#\[MapQuery(?:String|Parameter)(?!.*(?:validationFailedStatusCode|FILTER_NULL_ON_FAILURE))/', $c, withoutComments($c, $p)),
         ],
         'relance-a-la-main' => [
-            'message' => '`new RetryableHttpClient` dans le code : la relance se règle une fois, sur le client nommé (`scoped_clients` et `retry_failed` de `framework.http_client`) ; la règle ne voit pas une boucle de relance écrite autour de `->request()`, refusée aussi',
+            'message' => '`new RetryableHttpClient` dans le code : la relance se règle une fois, sur le client nommé (`scoped_clients` et `retry_failed` de `framework.http_client`) ; une boucle de relance écrite autour de `->request()` relève de `relance-en-boucle`',
             'ext' => ['php'],
             'paths' => '#^src/#',
             'kind' => 'fichier',
@@ -1969,12 +2077,40 @@ function rules(): array
             'kind' => 'ajout',
             'find' => static fn (string $c): array => inheritedCommands($c),
         ],
-        'colonne-string' => [
-            'message' => '`#[ORM\Column(type: \'string\')]` ou `Types::STRING` sur une propriété typée `string` : Doctrine ORM 3 le déduit du type PHP, retirer `type:` ; un type explicite seulement quand PHP ne suffit pas (`text`)',
+        'type-colonne' => [
+            'message' => '`#[ORM\Column]` qui écrit le type que Doctrine ORM 3 déduit du type PHP (`type: \'string\'` ou `Types::STRING` sur un `string`, `integer` sur un `int`, `boolean` sur un `bool`) : retirer `type:` ; un type explicite seulement quand PHP ne suffit pas (`text`, `smallint`)',
             'ext' => ['php'],
             'paths' => '#^src/#',
             'kind' => 'ajout',
-            'find' => static fn (string $c): array => redundantStringColumns($c),
+            'find' => static fn (string $c): array => redundantColumnTypes($c),
+        ],
+        'relance-en-boucle' => [
+            'message' => 'boucle de relance autour de `->request()` (`while ($attempt < $max)`, `for (…; $retries…)`) : la relance se règle une fois, sur le client nommé (`retry_failed` de `framework.http_client`) ; une boucle de pagination passe',
+            'ext' => ['php'],
+            'paths' => '#^src/#',
+            'kind' => 'ajout',
+            'find' => static fn (string $c): array => retryLoops($c),
+        ],
+        'dto-partiel' => [
+            'message' => 'DTO d\'ObjectMapper (`#[Map(target: …)]`) avec un constructeur, une propriété `readonly` ou `= null` : une propriété absente du JSON doit rester non initialisée, sinon la mise à jour partielle écrase le champ ; des propriétés publiques nues (`public ?string $phone;`), ou la condition `IsNotNull`',
+            'ext' => ['php'],
+            'paths' => '#^src/#',
+            'kind' => 'ajout',
+            'find' => static fn (string $c): array => initializedMappedPayloads($c),
+        ],
+        'formulaire-symfony' => [
+            'message' => 'type de formulaire Symfony (`extends AbstractType`, `createFormBuilder()`) : un formulaire est un îlot React (reactony, principe 6) ; seuls la connexion, l\'inscription, le mot de passe et une pièce d\'un CRUD EasyAdmin (type d\'entrée, filtre) restent en Symfony Form, avec leur exception',
+            'ext' => ['php'],
+            'paths' => '#^src/#',
+            'kind' => 'ajout',
+            'find' => static fn (string $c, string $p): array => matches('/\\bextends\\s+\\\\?(?:Symfony\\\\Component\\\\Form\\\\)?AbstractType\\b|->createFormBuilder\\(/', $c, withoutComments($c, $p)),
+        ],
+        'sentry-trop-large' => [
+            'message' => 'classe parente sous `ignore_exceptions` de Sentry (`HttpException`, `HttpExceptionInterface`, `\\Exception`, `\\Throwable`, `\\Error`, `RuntimeException`, `ErrorException`) : elle masque les vrais bugs qu\'elle couvre ; la classe précise (`NotFoundHttpException`)',
+            'ext' => ['yaml', 'yml'],
+            'paths' => '#^config/packages/(?:[\\w-]+/)?sentry\\.ya?ml$#',
+            'kind' => 'ajout',
+            'find' => static fn (string $c, string $p): array => broadIgnoredExceptions($c, $p),
         ],
         'cron-json' => [
             'message' => 'cron déclaré dans clevercloud/cron.json : `#[AsCronTask]` sur la commande, que le Scheduler rend observable (symfony-guidelines §17)',
