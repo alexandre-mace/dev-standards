@@ -77,6 +77,11 @@ with no date to go stale; this file keeps the why and the when.
   install runs there. Since 1 December, Clever's `CC_NODE_VERSION` takes precedence over
   `engines.node`.
 
+- **Clever's shared PostgreSQL cluster** (the free `dev` plan, Paris) was still on 18.6 on
+  6 December 2026, below the 18.7 floor; only a dedicated plan (XXS Tiny Space) reaches
+  18.7 now. A preprod on the `dev` plan waits for Clever to upgrade the cluster, by
+  decision on 6 December 2026: check its version at every watch.
+
 ## Symfony 8.3 radar
 
 Symfony 8.2.0 shipped on 28 November 2026; its radar items became rules in
