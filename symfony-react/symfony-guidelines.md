@@ -2280,10 +2280,11 @@ above give the details. `/gap-code` checks this list.
   every night, whether main moved or not; only the long E2E may skip a night when main has
   not moved in 24 h, since it tests nothing new. GitHub
   sends the failure of a scheduled run only to whoever last changed its `cron`: the others
-  read it on the Actions page. `pnpm audit --audit-level=high`, without `--prod`: the Vite
-  and Vitest floors sit in devDependencies, which run on every machine and in the CI, and
-  nothing else watches npm. An advisory with no fix yet goes into
-  `pnpm.auditConfig.ignoreGhsas`, its reason in a comment beside it.
+  read it on the Actions page. `pnpm audit` without `--prod`: the Vite and Vitest floors
+  sit in devDependencies, which run on every machine and in the CI, and nothing else
+  watches npm. Its settings live in the `audit` section of `pnpm-workspace.yaml` (pnpm
+  ≥ 11.16): `level: high`, and an advisory with no fix yet under `ignore`, by its GHSA,
+  its reason in a comment beside it.
 - [ ] **Everything pinned**: actions by commit SHA, the tag in a trailing comment, and every binary downloaded by its version and checked against its SHA-256
   (`sha256sum -c`).
 - [ ] **`permissions: contents: read`** at the top of the workflow, since no job pushes,
