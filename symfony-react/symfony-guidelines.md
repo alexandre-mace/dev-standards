@@ -852,9 +852,11 @@ Rules:
   them), never SVG: an SVG is an XML document, and the renderer ImageMagick picks for it
   may follow the files and URLs it references. The type is guessed from the content, not
   the extension.
-- **A `File` constraint that bounds the type lists `mimeTypes`, not only `extensions`.**
-  Since 8.2 the two are checked independently: `extensions` no longer implies a MIME
-  restriction.
+- **A `File` constraint bounds the type with `extensions` alone**, in the map form when the
+  types matter (`extensions: ['pdf' => 'application/pdf']`): each extension then checks
+  the MIME type it names, or those Symfony derives from it. Since 8.2, a `mimeTypes` set
+  beside it is no longer narrowed to the matched extension: a PNG renamed `.pdf` passes
+  `extensions: ['pdf', 'png']` with `mimeTypes: ['application/pdf', 'image/png']`.
 - **Imagick is the fallback for the formats GD cannot read (HEIC), not for whatever GD
   refused.** A member's SVG passed the constraint, GD could not decode it, and the fallback
   handed it to `new \Imagick()`. On the server, ImageMagick runs behind a `policy.xml` that
