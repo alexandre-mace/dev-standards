@@ -207,6 +207,13 @@ Either `@import "shadcn/tailwind.css";` with `shadcn` as a dev dependency, or ve
 next to `app.css` as the components are vendored, which avoids pulling the whole CLI into
 `node_modules` and into `pnpm audit`.
 
+### Padding and nested radius
+
+An element set inside a background keeps the same padding on every side that shows, and its
+radius is the outer radius minus that padding. A mockup that breaks this, such as a photo
+4 px from the left edge and 8 px from the top, is corrected, not copied, and the deviation
+is noted where the project lists them.
+
 ### Scoping a theme to one screen
 
 Overriding `--primary` on a wrapper element does nothing: the components stay the
