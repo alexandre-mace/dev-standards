@@ -2,12 +2,12 @@
 
 > Dashboards, internal tools, simulators, products.
 >
-> **Last watch: 3 December 2026** (`/gap-sota`), start from this date on the next run.
+> **Last watch: 6 December 2026** (`/gap-sota`), start from this date on the next run.
 
 | Tool | Version | Notes |
 |---|---|---|
 | TanStack Start | 1.170 | Stable since 1.169.0 (12/10/2026), and the docs say so; Convex's still call it a Release Candidate. Pin exact versions and read the changelog before bumping. Moving from 1.168 goes through the official migration guide from the RC. **Floor 1.168.60** on the 1.168 line: before it, an unauthenticated attacker could make a server-function response run script on the app's domain (GHSA-qx66-fv34-fjm8, CVSS 9.3). 1.168.51 had already hardened URL handling against open redirects (protocol allowlist on links and redirects, `isAbsoluteUrl` removed, configured `origin` values without a path or trailing slash) |
-| TanStack Router | 1.170 | The framework's real core. Floor 1.170.34, the same URL hardening as Start |
+| TanStack Router | 1.171 | The framework's real core. Floor 1.170.34, the same URL hardening as Start |
 | TanStack Query | 5.108 | |
 | TanStack Form | 1.33 | |
 | Convex | 1.51 | Optional. The backend when the app needs one, bridged to Query by `@convex-dev/react-query`. Node 22 or later since 1.49. 1.46 puts `.optional()` on every validator, which changes type compatibility between Convex versions: one `convex` version across the workspace |

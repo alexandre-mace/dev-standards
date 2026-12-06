@@ -1,6 +1,6 @@
 # Next Guidelines: static-first personal sites
 
-> **Last watch: 3 December 2026** (`/gap-sota`), start from this date on the next run.
+> **Last watch: 6 December 2026** (`/gap-sota`), start from this date on the next run.
 >
 > Radar: Cache Components becomes the default in Next 17, which has no version on npm yet (16.5.0 shipped on 02/12/2026, 16.6 is in canary).
 

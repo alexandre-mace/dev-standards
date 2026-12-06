@@ -12,7 +12,7 @@ with no date to go stale; this file keeps the why and the when.
 - a floor that moves gets its advisories here, and the guideline its new number;
 - a decision checked again gets its new date.
 
-**Last watch: 3 December 2026.**
+**Last watch: 6 December 2026.**
 
 ## Security floors: the advisories behind them
 
@@ -36,7 +36,8 @@ with no date to go stale; this file keeps the why and the when.
 | | three advisories of 6 October 2026 (8.3.3) | files outside `server.fs.allow`, the first bytes of any file through `?vite-wasm-instance`, cross-origin script execution through a custom middleware |
 | Zod ≥ 4.6.6 | GHSA-mrhx-c7xc-m3w5 (high) | `$ZodArray` accumulates one issue per failing element with no cap, so a large array against a schema without a length limit runs the process out of memory |
 | PostgreSQL 18.7 / 17.12 | 52 CVEs (upstream 12 November 2026, published by Clever on 13 November) | the reindexing after an in-place update and the `NOT NULL NO INHERIT` constraints that make a migration to 18 fail: the guideline names them (§8) |
-| FrankenPHP ≥ 1.13.5 (the upgrade path, §1) | 17 advisories of 5 November 2026, GHSA-j99q-3wr8-xj43 the only high one | `php_server` running non-PHP files as PHP, and sixteen medium or low issues |
+| FrankenPHP ≥ 1.14.1 (the upgrade path, §1) | three advisories of 3 December 2026, two high: GHSA-2v8j-j26h-cpx5 (CVSS 7.0), GHSA-h69m-723r-5w86 (CVSS 7.4); GHSA-hg2f-3j3f-v3r3 (medium) | with the OPcache JIT, `getenv()` returns a freed string a request can refill, defeating a secret read through it; a `%00` in a placeholder `root` runs a non-PHP file such as an uploaded image; a `match` worker takes `PATH_INFO` after any `.php` segment, so `/x.php/admin` dodges a Caddy rule on `/admin*`. Every version up to 1.14.0 is affected and the 1.13 line gets no fix; on 6 December Clever offers 1.13.6 (PHP 8.5) and 1.14.0 (PHP 8.6), neither patched |
+| | 17 advisories of 5 November 2026, GHSA-j99q-3wr8-xj43 the only high one | `php_server` running non-PHP files as PHP, and sixteen medium or low issues |
 
 ## Decisions re-validated
 
@@ -47,10 +48,11 @@ with no date to go stale; this file keeps the why and the when.
   November added seventeen more on a single day. Re-validated on 29 November 2026: no
   FrankenPHP advisory since, while two of Symfony's of 25 November hit only HTTP workers
   under the CLI SAPI (CVE-2026-134792, CVE-2026-133762). Clever ships FrankenPHP 1.14
-  since 26 November. Re-validated on 3 December 2026: still no FrankenPHP advisory since
-  5 November. Re-assess at every watch.
+  since 26 November. Re-validated on 6 December 2026: three more advisories on 3 December
+  (two high, one in worker mode only), and Clever does not ship the fixed 1.14.1 yet.
+  Re-assess at every watch.
 - **No Rector, no Mago**: decided on 30 October 2026, Mago at 1.59. Re-validated on
-  3 December 2026 at Mago 1.62: its analyzer extensions (MANA 2.3) still cover no Symfony
+  6 December 2026 at Mago 1.65: its analyzer extensions (MANA 2.3) still cover no Symfony
   container and no Doctrine mapping.
 
 ## Dates and issues to follow
@@ -60,10 +62,10 @@ with no date to go stale; this file keeps the why and the when.
   '8.5'`, master too, and refuses 8.6 without `setUnsupportedPhpVersionAllowed(true)`;
   Clever packages no APCu, Redis nor Xdebug for 8.6 yet, and upstream has no stable
   release to package on 3 December (APCu 5.1.28 dates from December 2025, phpredis is at
-  6.4.0RC2, Xdebug at 3.6.0alpha1). PHPStan 2.3.7 (`MAX_PHP_VERSION
-  = 80699`) and ParaTest 7.30 already support it. The trigger: a PHP-CS-Fixer release
-  supporting 8.6 syntax (PHP-CS-Fixer#9954 runs its CI on 8.6, #9944 adds the tokenizer
-  support, both still open on 3 December). Clever is not the laggard: on 30 November, Scalingo
+  6.4.0RC2, Xdebug at 3.6.0alpha1). PHPStan 2.4 and ParaTest 7.31
+  already support it. The trigger: a PHP-CS-Fixer release
+  supporting 8.6 syntax (#9944 adds the tokenizer support, still open on 6 December;
+  #9954, its CI on 8.6, was merged that day, and 3.95.33 shipped on 3 December without either). Clever is not the laggard: on 30 November, Scalingo
   had 8.6 since 20 November and Upsun since 25 November, Heroku and Laravel Cloud not
   yet.
 - **sentry-symfony 6.0** is in beta (6.0.0-beta2, 19 November 2026, still the latest on
