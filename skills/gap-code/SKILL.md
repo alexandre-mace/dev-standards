@@ -1,6 +1,6 @@
 ---
 name: gap-code
-description: Audits a whole codebase against its stack's guidelines and writes every deviation into docs/gap-analysis.md, aiming at zero, Basse included. `delta` reviews only what changed since the previous pass, to prepare it. Works on the three stacks - Symfony+React, Next, TanStack Start.
+description: Audits a whole codebase against its stack's guidelines and writes every deviation into docs/gap-analysis.md, aiming at zero, Basse included. `delta` reviews only what changed since the previous pass, to prepare it; `tooling` reviews only the versions, config, quality gate and agent files. Works on the three stacks - Symfony+React, Next, TanStack Start.
 ---
 
 **The guidelines are right, the code gets corrected.** The mirror skill is `/gap-sota`,
@@ -33,6 +33,13 @@ lands before the full pass and that pass is spent on what only a fresh full read
 finds. It writes no `docs/gap-analysis.md`: its Haute and Moyenne findings still go through
 the refutation of section 5, then to a fix lot. Skipping it is how a deliberate choice
 reaches a fix lot as a defect.
+
+**The tooling alone, after a watch** (`/gap-code tooling`). It runs sections 1, 3 and 4,
+plus, from section 2, whether the gate refuses each mechanical rule, and reads no zone and
+no theme: the code's own findings wait for a full pass. A floor or a reference version
+that a `/gap-sota` moved, and the migration steps the guideline names for that bump, are
+its usual work. Like a delta, it writes no `docs/gap-analysis.md`, and its Haute and
+Moyenne findings go through the refutation of section 5, then to a fix lot.
 
 ## 1. Identify the stack, read its guidelines in full
 

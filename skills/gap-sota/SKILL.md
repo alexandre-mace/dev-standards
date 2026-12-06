@@ -113,6 +113,9 @@ Then the dev-playbook project, the cheat sheet derived from these guidelines: ev
 whose `source` cites a section you changed is re-read against the new text. Nothing else
 keeps it in step, and a stale screen teaches the old rule to whoever reads it to stay sharp.
 
+A watch that moved a floor or a reference version ends by naming the projects it puts
+behind, each to get a `/gap-code tooling`.
+
 ## Rules
 
 - **Prescriptive, not descriptive.** Never weaken a guideline because the code does not

@@ -118,7 +118,7 @@ What the diagram cannot show:
 - Commits are save points, the merge is the irreversible act.
 
 Out of band, the hygiene loop: `/check-logs` monthly on prod, `/gap-code`
-after a big delivery, `/gap-sota` as tech watch, and `/attack-surface` before a
+after a big delivery, `/gap-sota` as tech watch then `/gap-code tooling` on the projects whose floors it moved, and `/attack-surface` before a
 project opens to real users, then whenever its surface grows.
 
 ## Setup
