@@ -69,7 +69,7 @@ deploy --preprod --remove-worktree       # and realign preprod on main, if it ho
 - **Exit codes**: 0 deployed, 1 the deployment failed (production stays on the previous
   version: read the end of the log the script prints, report, never announce a deploy; a
   download failure has already been relaunched once, so a second `clever restart` by hand
-  waits for the cause), 2 refused
+  waits for the cause, and its `--commit` takes the sha from `git rev-parse`, never typed), 2 refused
   before pushing (read why), 3 no verdict within the bound (`clever activity --app <id>`),
   4 deployed but preprod or the worktree left as they were.
 - The application followed is the `.clever.json` entry whose alias starts with `prod`;
