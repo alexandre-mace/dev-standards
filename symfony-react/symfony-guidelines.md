@@ -73,7 +73,7 @@ The standard sequence for implementing a full-stack feature. Following it in ord
 - **Multi-field with validation**: RHF `Controller` + shadcn `Field` + `zodResolver(zSchema from zod.gen)` + `useMutation` + `handleSdkError` + per-field `form.setError`
 - **Simple action / toggle / inline edit**: `useMutation` + SDK + `handleSdkError` + toast
 - **Dynamic read**: `useQuery({ ...getXOptions({...}) })`
-- **Twig mount point**: wrap the root in `<QueryClientProvider>` + `<Toaster>` (factor it into a reusable `<AppProviders>`)
+- **Twig mount point**: the mounting bridge renders every island inside `IslandProviders`, so the island writes no provider (reactony §6)
 - **Upload**: guard `file.size` on the frontend, with the limit aligned to the backend `Assert\File(maxSize)`
 
 ### 5. Cache invalidation
@@ -2417,6 +2417,10 @@ script.
 - **pnpm**: the `packageManager` field, one version for the stack (corepack reads it on
   CleverCloud, pnpm itself on the machine, `pnpm/action-setup` in CI), its settings in
   `pnpm-workspace.yaml`, which pnpm reads since 11 instead of `package.json` and `.npmrc`.
+  Since 11.1.3 a frozen install checks the lockfile against `minimumReleaseAge`, 24 h by
+  default: a bump resolved by that pnpm writes its too-young versions into
+  `minimumReleaseAgeExclude`, committed with the lockfile, or CleverCloud's install fails
+  with `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION` until the versions are a day old.
 - **Node**: the active LTS, 26. `.nvmrc` holds the major CleverCloud runs
   (`CC_NODE_VERSION`), every workflow reads it (`node-version-file: .nvmrc`), and
   `engines.node` gives the floor. `CC_NODE_VERSION` is set on every CleverCloud app,
