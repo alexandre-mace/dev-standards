@@ -58,7 +58,7 @@ keeps an old occurrence passes. In a merge, a file the other branch renamed is n
 
 | Kind | Rules |
 |---|---|
-| fichier | `tiret-long`, `point-median`, `faute`, `trait-union`, `entite-html`, `diacritique-invisible`, `identifiant-constat`, `classe-inexistante`, `libelle-anglais`, `label-natif`, `case-native`, `main-ilot`, `boite-native`, `balise-en-chaine`, `pourcentage-colle`, `target-blank`, `hote-tiers`, `cdn-webflow`, `emoji-gabarit`, `emoji-stimulus`, `url-feve`, `contact-feve`, `chemin-relatif`, `choice-litteral`, `id-sans-borne`, `docblock-double`, `methode-depot`, `sommeil-test`, `gitignore-src`, `relance-a-la-main`, `image-sans-mime`, `mot-de-passe-en-caracteres`, `succes-sans-contenu`, `guillemets-anglais`, `guillemets-droits`, `capitale-sans-accent`, `ponctuation-detachee`, `icone-racine`, `main-gabarit`, `script-en-ligne`, `classe-en-morceaux`, `map-query-statut`, `ancre-sans-d`, `find-all`, `accord-parenthese`, `guillemets-message` |
+| fichier | `tiret-long`, `point-median`, `faute`, `trait-union`, `entite-html`, `diacritique-invisible`, `identifiant-constat`, `classe-inexistante`, `libelle-anglais`, `label-natif`, `case-native`, `main-ilot`, `boite-native`, `balise-en-chaine`, `pourcentage-colle`, `target-blank`, `hote-tiers`, `cdn-webflow`, `emoji-gabarit`, `emoji-stimulus`, `url-feve`, `contact-feve`, `chemin-relatif`, `choice-litteral`, `id-sans-borne`, `docblock-double`, `methode-depot`, `sommeil-test`, `gitignore-src`, `relance-a-la-main`, `image-sans-mime`, `mot-de-passe-en-caracteres`, `succes-sans-contenu`, `guillemets-anglais`, `guillemets-droits`, `capitale-sans-accent`, `ponctuation-detachee`, `icone-racine`, `main-gabarit`, `script-en-ligne`, `classe-en-morceaux`, `map-query-statut`, `ancre-sans-d`, `find-all`, `accord-parenthese`, `guillemets-message`, `cron-interactif` |
 | ajout | `identifiant-audit`, `faute-recente`, `couleur-brute`, `blanc-noir`, `rgba`, `formulaire-twig`, `strict-types`, `classe-finale`, `commentaire-anglais`, `anglicisme`, `points-suspension`, `label-orphelin`, `contour-sans-anneau`, `couleur-litterale`, `contenu-attenue`, `hauteur-vh`, `taille-maison`, `chart-gabarit`, `style-en-ligne`, `non-applicable`, `balise-console`, `document-introuvable`, `guillemets-espace`, `milliers-espace`, `pourcentage-espace`, `ponctuation-espace`, `requete-a-la-main`, `assert-php`, `emoji-ilot`, `turbo-drive`, `controleur-stimulus`, `commande-invocable`, `type-colonne`, `cron-json`, `base-radix`, `cn-paquet`, `compilateur-eslint`, `reglage-pnpm`, `audit-pnpm`, `relance-en-boucle`, `dto-partiel`, `formulaire-symfony`, `sentry-trop-large`, `direction-tri` |
 
 A **fichier** rule can read only the added lines of some paths, where the projects still
@@ -135,6 +135,13 @@ EasyAdmin CRUD, which take an exception), 4 `audit-pnpm`, 2 `cron-json`, 2
 EasyAdmin's `setDefaultSort()` and an array handed to `Criteria::orderBy()` through. A file
 that uses DBAL's query builder, whose `orderBy()` takes only the string, is skipped. It is
 **ajout**, the three projects holding 72, 250 and 126 when it came.
+
+`cron-interactif` refuses a `#[AsCronTask]` or `#[AsPeriodicTask]` without
+`--no-interaction` (or `-n`) on a command that asks a question: the scheduler's input stays
+interactive, so the question takes its default on the worker's empty STDIN, and a
+`$input->isInteractive()` guard answers true there too, the form of an export one project
+cancelled every night for months. It is **fichier**, the three projects' `main` holding none once
+that fix landed.
 
 A rule that holds for one project only stays out of the script. `cta-je` (a button in
 « Je ») stays in the design system of the project that wants it: another asks for the

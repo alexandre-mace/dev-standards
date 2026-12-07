@@ -1053,6 +1053,32 @@ function redundantColumnTypes(string $content): array
 }
 
 /**
+ * Une tâche planifiée (`#[AsCronTask]`, `#[AsPeriodicTask]`) sans `--no-interaction` ni
+ * `-n` dans ses arguments, sur une commande qui pose une question (`confirm()`, `ask()`,
+ * `askHidden()`, `choice()`, `askQuestion()`) : le planificateur la lance en
+ * `RunCommandMessage`, dont l'entrée reste interactive, et la question lit le STDIN vide du
+ * worker, prend la réponse par défaut et sort en succès sans rien avoir fait. Un garde
+ * `$input->isInteractive()` n'y change rien : il répond vrai là aussi, et c'est la forme
+ * qu'avait l'export d'un projet, annulé chaque nuit pendant des mois.
+ *
+ * @return list<array{int, string}>
+ */
+function interactiveScheduledCommands(string $content): array
+{
+    $searched = withoutPhpComments($content);
+    if (!preg_match('/->(?:confirm|ask|askHidden|choice|askQuestion)\(/', $searched)) {
+        return [];
+    }
+
+    return refusedCalls(
+        '/#\[\s*(?:\\\\?Symfony\\\\Component\\\\Scheduler\\\\Attribute\\\\)?As(?:Cron|Periodic)Task\(/',
+        $content,
+        $searched,
+        static fn (string $arguments): bool => !preg_match('/--no-interaction\b|(?<![\w-])-n\b/', $arguments),
+    );
+}
+
+/**
  * Un sens de tri Doctrine écrit en chaîne (`'ASC'`, `'DESC'`, toute casse) là où l'ORM 3.7
  * l'a déprécié : `->orderBy()` et `->addOrderBy()` d'un QueryBuilder, `new Expr\OrderBy()`
  * et `->add()` sur la variable qui en tient un, `#[ORM\OrderBy([… => 'ASC'])]`. Passent
@@ -2130,6 +2156,13 @@ function rules(): array
             'paths' => '#^src/#',
             'kind' => 'ajout',
             'find' => static fn (string $c): array => redundantColumnTypes($c),
+        ],
+        'cron-interactif' => [
+            'message' => 'tâche planifiée sans `--no-interaction` sur une commande qui pose une question : le planificateur la lance avec une entrée interactive, la question lit le STDIN vide du worker et la commande sort en succès sans rien faire ; `arguments: \'--no-interaction\'` dans `#[AsCronTask]` (symfony-guidelines §17), un garde `isInteractive()` ne suffit pas',
+            'ext' => ['php'],
+            'paths' => '#^src/#',
+            'kind' => 'fichier',
+            'find' => static fn (string $c): array => interactiveScheduledCommands($c),
         ],
         'direction-tri' => [
             'message' => 'sens de tri Doctrine en chaîne (`\'ASC\'`, `\'DESC\'`) dans `orderBy()`, `addOrderBy()`, `Expr\\OrderBy` ou `#[ORM\\OrderBy]` : l\'ORM 3.7 l\'a déprécié, et `doctrine/deprecations` ne le signale qu\'une fois par run ; `\\SortDirection::Ascending` ou `\\SortDirection::Descending` (`findBy()` garde la chaîne)',
