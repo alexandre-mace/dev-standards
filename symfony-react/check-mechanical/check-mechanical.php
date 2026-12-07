@@ -1053,7 +1053,7 @@ function redundantColumnTypes(string $content): array
 }
 
 /**
- * Un sens de tri Doctrine écrit en chaîne (`'ASC'`, `'DESC'`, toute casse) là où l'ORM 3.8
+ * Un sens de tri Doctrine écrit en chaîne (`'ASC'`, `'DESC'`, toute casse) là où l'ORM 3.7
  * l'a déprécié : `->orderBy()` et `->addOrderBy()` d'un QueryBuilder, `new Expr\OrderBy()`
  * et `->add()` sur la variable qui en tient un, `#[ORM\OrderBy([… => 'ASC'])]`. Passent
  * `findBy()`, qui prend encore la chaîne, le `setDefaultSort()` d'EasyAdmin, le
@@ -2132,7 +2132,7 @@ function rules(): array
             'find' => static fn (string $c): array => redundantColumnTypes($c),
         ],
         'direction-tri' => [
-            'message' => 'sens de tri Doctrine en chaîne (`\'ASC\'`, `\'DESC\'`) dans `orderBy()`, `addOrderBy()`, `Expr\\OrderBy` ou `#[ORM\\OrderBy]` : l\'ORM 3.8 l\'a déprécié, et `doctrine/deprecations` ne le signale qu\'une fois par run ; `\\SortDirection::Ascending` ou `\\SortDirection::Descending` (`findBy()` garde la chaîne)',
+            'message' => 'sens de tri Doctrine en chaîne (`\'ASC\'`, `\'DESC\'`) dans `orderBy()`, `addOrderBy()`, `Expr\\OrderBy` ou `#[ORM\\OrderBy]` : l\'ORM 3.7 l\'a déprécié, et `doctrine/deprecations` ne le signale qu\'une fois par run ; `\\SortDirection::Ascending` ou `\\SortDirection::Descending` (`findBy()` garde la chaîne)',
             'ext' => ['php'],
             'paths' => '#^(src|tests)/#',
             'kind' => 'ajout',

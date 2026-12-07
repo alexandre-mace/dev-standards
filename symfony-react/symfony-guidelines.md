@@ -1275,7 +1275,7 @@ to explain it. Whenever "the last one wins" is the intent, say which one is last
 the query explicitly.
 
 The direction is a `\SortDirection` case (PHP 8.6, `symfony/polyfill-php86` before it),
-never `'ASC'` or `'DESC'`: ORM 3.8 deprecates the string in `orderBy()`, `addOrderBy()`,
+never `'ASC'` or `'DESC'`: ORM 3.7 deprecates the string in `orderBy()`, `addOrderBy()`,
 `Expr\OrderBy` and `#[ORM\OrderBy]`, and `doctrine/deprecations` reports each deprecation
 once per run, so the suite stays green over it. `findBy()` still takes the string.
 

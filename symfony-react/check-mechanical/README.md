@@ -130,7 +130,7 @@ held 46 `type-colonne`, 15 `formulaire-symfony` (the auth forms and the pieces o
 EasyAdmin CRUD, which take an exception), 4 `audit-pnpm`, 2 `cron-json`, 2
 `relance-en-boucle`, and none of the others.
 
-`direction-tri` refuses `'ASC'` and `'DESC'` where ORM 3.8 deprecates them
+`direction-tri` refuses `'ASC'` and `'DESC'` where ORM 3.7 deprecates them
 (`orderBy()`, `addOrderBy()`, `Expr\OrderBy`, `#[ORM\OrderBy]`) and lets `findBy()`,
 EasyAdmin's `setDefaultSort()` and an array handed to `Criteria::orderBy()` through. A file
 that uses DBAL's query builder, whose `orderBy()` takes only the string, is skipped. It is
