@@ -43,10 +43,12 @@ Read the **Principles** (below) and the **anti-patterns (§10)** for every task;
 
 ```twig
 <div {{ react_component('MonComposant', {
-    farm: farm|serialize('json', { groups: ['farm:read'] }),
+    farm: farm|normalize('json', { groups: ['farm:read'] }),
     departments: getDepartments(),
 }) }}></div>
 ```
+
+`|normalize` (8.2) hands the island an array; `|serialize` would hand it a JSON string inside the JSON of the props.
 
 **An internal URL is never written in an island.** Twig computes it with `path()` and
 passes it as a prop, so a renamed route breaks at render instead of leaving a dead link.

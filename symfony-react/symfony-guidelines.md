@@ -37,6 +37,7 @@ Written down so it isn't re-litigated every session (in an AI-first codebase, th
 - **PHP-FPM, not FrankenPHP (for now).** Checked against serious benchmarks: FrankenPHP's classic mode is at parity with FPM, and worker mode only buys back the bootstrap on a SQL-dominated app (1.2x to 1.5x in practice, not the 3x to 4x of hello-world benchmarks), at the price of a whole class of persistent-state bugs (memory leaks, stateful services) and higher RAM. At moderate traffic, FPM costs nothing measurable. The advisory record of worker mode is part of that price (`watch.md`). The upgrade path, the day a trigger appears (CPU spikes, a Mercure or realtime need, shrinking an instance): **classic** mode first (GA CleverCloud runtime; HTTP/3 + Early Hints, low risk; **floor 1.14.1**, which Clever does not publish yet and which needs PHP 8.6 there, the 1.13 line having no fix: the path stays closed until Clever ships it), then worker mode under conditions (sentry-symfony ≥ 5.12, an audit of stateful services and `ResetInterface`, `max_requests` around 1000, a RAM alert, the least critical platform first). Re-assess at every watch.
 - **No Rector.** `phpstan-deprecation-rules` already reports every deprecated symbol still called, and the agent fixes them one by one with the tests behind it; Rector would be a second configuration to maintain for a job done a few times a year. Re-assess at a major that rewrites many call sites (Doctrine ORM 4, Symfony 9).
 - **PHPStan and PHP-CS-Fixer, not Mago.** Mago (linter, formatter and analyzer in one Rust binary) documents no counterpart of `phpstan-symfony` and `phpstan-doctrine`, which read the container and the mappings, and adopting its formatter means reformatting the whole codebase. PHPStan Turbo already answers the speed argument. Re-assess at every watch.
+- **Locks stay in the `DoctrineDbalStore` table, not in PostgreSQL advisory locks**, which 8.2 can take on the app's connection: an advisory lock needs no TTL, but PostgreSQL drops it without a word when the session ends, which our worker listeners and CleverCloud's idle cutoff both cause.
 
 ---
 
@@ -415,6 +416,8 @@ class StepRules
 }
 ```
 
+A one-rule `Assert\Callback` on one property is written in the attribute (8.2, PHP 8.5): a static closure returning a `bool`, plus `message`. A method stays for a rule that raises several violations or builds its message.
+
 ### Calculator
 
 Business calculations with no side effects. **A Calculator receives all its data as parameters**: it never depends on a repository or a service. That is what makes it pure and testable without mocks.
@@ -527,6 +530,8 @@ One rule, no exception: **one canonical name per feature, spelled out in French 
 - **Catch-all last**: with both `/aides-agricoles/{slug}` and `/aides-agricoles/signaler-une-aide`, the slug swallows the other. Either declare the specific route first, or put `priority: -10` on the catch-all.
 - **Internal code ≠ URL**: it is fine for `AidesAgriController` to serve `/aides-agricoles/...`. URL consistency wins, and the code can keep its historical abbreviation to avoid a noisy refactor at every product rename.
 
+**A moved URL and a page with no data get no controller** (8.2, in YAML or PHP route files, not `#[Route]`). A URL that moved stays reachable through a route in `config/routes/legacy_redirects.yaml` with `redirect_to_route:` (`redirect_to:` for a path) and `defaults: { permanent: true, keepQueryParams: true }`; a page that only renders a template is a `template:` route.
+
 ### `format: 'json'` is mandatory
 
 **Every** `/api/` route must carry `format: 'json'`. Without it, 422 errors arrive as HTML instead of JSON and the frontend cannot parse them. A frequent source of bugs.
@@ -628,7 +633,7 @@ $request->request->get('field');    // body (POST)
 $request->attributes->get('id');    // route params (also available as a typed parameter)
 ```
 
-Prefer the mapping attributes (`#[MapRequestPayload]`, `#[MapQueryString]`) over direct bag access.
+Prefer the mapping attributes (`#[MapRequestPayload]`, `#[MapQueryString]`) over direct bag access. A query parameter that names an entity or a date is typed as such under `#[MapQueryParameter]` (8.2), not read as an `int` or a `string` and converted in the body: an unknown id then answers 404, so check what the route answered before.
 
 ### A GET never writes
 
@@ -688,6 +693,18 @@ what the user had typed. Or keep the render and pin it with a functional test th
 replays the failure. To make a listener added inside a test visible to the request, call
 `$this->client->disableReboot()`: otherwise the kernel restarts, builds an EM without the
 listener, and the test goes green for the wrong reason.
+
+### An action that must not run twice: `#[Lock]`
+
+An action that must not run twice at once for one resource takes `#[Lock('<resource>-{id}', ttl: …)]` (8.2), not an acquire/try/finally by hand: a conflict answers 409. The key keeps the exact string other callers build for the same resource. `#[Lock]` runs before `#[IsGranted]`, so a route whose voter answers 404 to hide a resource keeps its hand-written lock, or a stranger learns from the 409 that the resource exists.
+
+### Answering a failed attribute in the action
+
+An action that answers a failed `#[IsCsrfTokenValid]`, `#[RateLimit]`, `#[Lock]` or `#[IsSignatureValid]` with its own message takes a nullable argument typed with that exception (8.2: `?LockConflictedException $conflict`) and handles it first, instead of checking by hand. An expired form stays with the `kernel.exception` listener (§14 « Moving to 8.2 »).
+
+### Listener order
+
+A listener whose place depends on another names it, `#[AsEventListener(after: FirewallListener::class, before: …)]` (8.2), with no `priority`, instead of a number explained by a comment: the compiler fails on contradictory constraints. Reference it by `::class`, never by a string: a reference to a listener that is not on the event is ignored without a word.
 
 ### When to extract into Service/
 
@@ -810,6 +827,10 @@ public function save(Request $request, DenormalizerInterface $denormalizer): Res
 ```
 
 The frontend alternative is to omit the key when it is empty. The backend stays defensive either way.
+
+Since 8.2 the ObjectMapper converts a `string` or `int` into the target's backed enum, and back, with no `transform`. It calls `from()`, so a field that can be emptied sends `null`, or keeps the coercion above.
+
+An identifier the payload stores without loading its entity is checked by `#[EntityExists(entityClass: …, identifierField: …)]` (8.2), never by a custom validator; an identifier the controller loads anyway keeps its `find()` and null check.
 
 ### A password's upper bound counts bytes
 
@@ -1034,7 +1055,7 @@ catches a mismatch.
 
 Endpoints that accept unauthenticated traffic, or that are cheap to fire en masse, must be rate-limited. The textbook cases: login, geodata/autocomplete, file upload, password reset, any public POST.
 
-Since Symfony 8.1, the `#[RateLimit('limiter_name')]` attribute (method or class, repeatable) replaces manual `RateLimiterFactory` injection: the default key is IP + method + path, and the 429 with its `Retry-After` is automatic. The `X-RateLimit-*` headers come only with `exposeHeaders: true` (8.2), on every response, accepted ones included: never on a limiter guarding a login or a password reset, whose remaining attempts they would announce. Options: `methods:`, `key:` (an Expression, per user rather than per IP for instance), `tokens:`. Injecting `RateLimiterFactory` and calling `consume()->ensureAccepted()` is now only justified for key logic that cannot be expressed as an Expression.
+Since Symfony 8.1, the `#[RateLimit('limiter_name')]` attribute (method or class, repeatable) replaces manual `RateLimiterFactory` injection: the default key is the client IP (an IPv6 cut to its /64) and the path, the method left out, and the 429 with its `Retry-After` is automatic. The `X-RateLimit-*` headers come only with `exposeHeaders: true` (8.2), on every response, accepted ones included: never on a limiter guarding a login or a password reset, whose remaining attempts they would announce. Options: `methods:`, `key:` (an Expression, per user rather than per IP for instance), `tokens:`. Injecting `RateLimiterFactory` and calling `consume()->ensureAccepted()` is now only justified for key logic that cannot be expressed as an Expression. A key per user calls `current_user()` (8.2), never a `#[CurrentUser]` argument or a public controller method that exists only for the key.
 
 **`#[RateLimit]` consumes on `kernel.controller`, before `#[IsGranted]`** (8.2), unless its key is a Closure or an Expression reading `args`: a request the voter denies still spends a token, so a limiter is sized on all the traffic reaching the route, refusals included. A `CompoundLimiter` stops at the first limiter that rejects: list them from the most specific to the most global.
 
@@ -1403,6 +1424,8 @@ Twig extensions are **display only**. Format a department, a category, an emoji.
 
 No business logic and no queries in there. If it is a calculation, it belongs in Domain/. The Twig extension only calls Domain and returns the formatted result.
 
+A logout form uses `logout_button()` or the fields of `logout_form()` (8.2), and an island receives `logout_form()`: never a hand-written `csrf_token('logout')`.
+
 Use the `#[AsTwigFunction]` / `#[AsTwigFilter]` attributes instead of `AbstractExtension` + `getFunctions()`/`getFilters()`. The benefit: **lazy loading** (the class is only instantiated when the function or filter is used).
 
 ```php
@@ -1471,7 +1494,7 @@ class MyCommand
 
 ### Enums in arguments
 
-PHP enums are supported natively as an argument or option type:
+PHP enums are supported natively as an argument or option type, and a list of them as a variadic `Enum ...$values` (8.2), never `explode()` and `tryFrom()`:
 
 ```php
 public function __invoke(
@@ -1987,6 +2010,8 @@ services:
 ```
 
 For clients that don't go through `HttpClientInterface` (the Google SDK, say), mock at service level in the `setUp()` of the test concerned.
+
+`#[UseRecord]` (8.2, `symfony/phpunit-bridge`) replays recorded responses, but only for clients built on `http_client.transport`, which the per-service `MockHttpClient` above bypasses. It is kept for a read-only call whose response shape is what the test checks, recorded against a sandbox or a public API: a write, or a response carrying personal data, stays a hand-written `MockResponse`, since recording calls the live API and the redactor masks credentials only.
 
 ### Safety net first, before a big refactor
 
@@ -2615,6 +2640,11 @@ helper of the same name is a fatal error at suite load, not a failing assertion.
   otherwise) with a flash saying the session expired and to try again.
 - `loginUser()` reads the clock: a test replaces `clock` before calling it, or moves it
   with `get('clock')->modify()`.
+- HttpClient no longer follows an `https://` to `http://` redirect: it returns the 3xx with
+  its target in `getInfo('redirect_url')`, and a client reading third-party sites treats it
+  as an unreadable page, not as an upstream failure.
+- `config/routes/security.yaml` imports `security.route_loader`;
+  `security.route_loader.logout` is deprecated.
 
 **And deletes what 8.2 does itself**, each removal in the same commit as the bump:
 
@@ -2633,6 +2663,21 @@ helper of the same name is a fatal error at suite load, not a failing assertion.
   email after a second request counts the first one's too, and is rewritten.
 - A service set again in the container before each request of a test: the
   `configure_container` closure of `createClient()` sets it after every kernel boot.
+- A `RedirectController` route with `defaults.route` or `defaults.path`, and a controller
+  that only renders a template: `redirect_to_route:`, `redirect_to:` and `template:`
+  routes (§3 « URL naming convention »).
+- An `isEqualTo()` written only to log out an account deactivated mid-session:
+  `user_checker_on_refresh: true` on the firewall runs its user checker at every refresh.
+- A `#[CurrentUser]` argument, or a public controller method, that exists only for a
+  `#[RateLimit]` or `#[Lock]` key: the key calls `current_user()`.
+- A lock acquired and released by hand in a controller: `#[Lock]` (§3).
+- A `ScheduleProviderInterface` written only to call `stateful()`, `lock()` and
+  `processOnlyLastMissedRun()`: `scheduler.schedules.<name>` sets them (`stateful: true`,
+  `process_only_last_missed_run: true`). Its lock keeps the factory's 300 s TTL, so a
+  longer task needs a keepalive, and it replaces the lock of a provider of the same name:
+  a schedule whose lock a listener refreshes stays out of the config.
+- A listener `priority` explained by a comment naming its neighbour: `before:` and
+  `after:` (§3 « Listener order »).
 
 ### Two local failures that are never the code
 
@@ -2796,7 +2841,7 @@ Calls to external services (Hubspot, Discord, Slack, emails) are dispatched asyn
 
 ### Transport
 
-Doctrine (PostgreSQL, the `messenger_messages` table). The `SendEmailMessage`, `ChatMessage` and `SmsMessage` messages stay **sync**, because their templates receive Doctrine entities that don't serialize.
+Doctrine (PostgreSQL, the `messenger_messages` table). The `SendEmailMessage`, `ChatMessage` and `SmsMessage` messages stay **sync**, because their templates receive Doctrine entities that don't serialize. An SMTP `MAILER_DSN` therefore sets `?timeout=10` (8.2): a synchronous email otherwise holds the request up to PHP's `default_socket_timeout`, 60 s.
 
 ### Message: the DTO
 
@@ -2947,6 +2992,8 @@ class AnalyticsCommand
 }
 ```
 
+`#[AsCronTask(env: 'prod')]` reads `APP_ENV`, which is `prod` on preprod too: a production-only task stays gated by `CC_ENV`.
+
 The scheduler is consumed by the same worker as Messenger (the `scheduler_default` transport). Errors surface in Sentry and the Symfony logs, once, as below.
 
 For memory-hungry commands, use `ini_set('memory_limit', ...)` inside the command rather than a PHP CLI flag.
@@ -2997,6 +3044,7 @@ Hard rules, everywhere. If you find them in existing code, that code is to refac
 - A GET that writes: POST with a CSRF token, a third party's imposed GET going to the accepted deviations with its reason
 - A route parameter without `requirements`: a forged URL turns into a 500 instead of a 404
 - A 200 `{ok: true}` for a success with nothing to return: 204
+- A listener `priority` explained by a comment naming its neighbour: `before:` / `after:`
 
 **Domain / Service**
 - A `Domain/` class that **injects (in its constructor)** a Repository, EntityManager, HttpClient, Logger, Filesystem, another Service, an `Api/` class or `UrlGeneratorInterface`: Domain receives its data as parameters. Framework attributes (`Assert`, `OA`, `Groups`) stay allowed.
