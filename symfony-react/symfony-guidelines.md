@@ -2993,6 +2993,8 @@ class AnalyticsCommand
 }
 ```
 
+A scheduled command that asks a question (`confirm()`, `ask()`) passes `arguments: '--no-interaction'` in its `#[AsCronTask]`: the scheduler runs it as a `RunCommandMessage` whose input stays interactive, so the question reads the worker's empty STDIN, takes the default and the command exits 0 having done nothing, with nothing in Sentry.
+
 `#[AsCronTask(env: 'prod')]` reads `APP_ENV`, which is `prod` on preprod too: a production-only task stays gated by `CC_ENV`.
 
 The scheduler is consumed by the same worker as Messenger (the `scheduler_default` transport). Errors surface in Sentry and the Symfony logs, once, as below.
