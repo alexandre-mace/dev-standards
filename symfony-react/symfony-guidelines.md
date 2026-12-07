@@ -696,7 +696,7 @@ listener, and the test goes green for the wrong reason.
 
 ### An action that must not run twice: `#[Lock]`
 
-An action that must not run twice at once for one resource takes `#[Lock('<resource>-{id}', ttl: …)]` (8.2), not an acquire/try/finally by hand: a conflict answers 409. The key keeps the exact string other callers build for the same resource. A string key, `{id}` placeholders included, is taken on `kernel.controller`, before `#[IsGranted]`: on a route whose voter answers 404 to hide a resource, a stranger would learn from the 409 that it exists, so the key there is an `Expression` or a Closure reading `args`, declared below the `#[IsGranted]`, which then runs first. Either way the lock is taken before `#[MapRequestPayload]` maps the body: a key that needs the body reads `request.getPayload()`.
+An action that must not run twice at once for one resource takes `#[Lock('<resource>-{id}', ttl: …)]` (8.2), not an acquire/try/finally by hand: a conflict answers 409. The key keeps the exact string other callers build for the same resource. A string key, `{id}` placeholders included, is taken on `kernel.controller`, before `#[IsGranted]`: on a route whose voter answers 404 to hide a resource, a stranger would learn from the 409 that it exists, so the key there is an `Expression` or a Closure reading `args`, declared below the `#[IsGranted]`, which then runs first. Either way the lock is taken before `#[MapRequestPayload]` maps the body: a key that needs the body reads `request.getPayload()`. A test on the 404 alone proves nothing about the order, since a lock taken first still ends in the same 404: it asserts from the Lock component's log that the stranger's request never tried the lock.
 
 ### Answering a failed attribute in the action
 
