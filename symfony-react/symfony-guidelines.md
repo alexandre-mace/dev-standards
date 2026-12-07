@@ -2422,7 +2422,9 @@ script.
   `engines.node` gives the floor. `CC_NODE_VERSION` is set on every CleverCloud app,
   production and preprod: CleverCloud deletes `.nvmrc` at deploy, and the variable takes
   precedence over `engines.node`. Node no longer ships corepack since 25, so the hook runs
-  `npm install -g corepack` before `corepack enable`; without it, `corepack enable` fails.
+  `npm install --global --prefix "$HOME/.local" corepack` before `corepack enable`: without
+  it `corepack enable` fails, and a plain `npm install -g` hits `EACCES` on Clever's
+  read-only global prefix.
 - **PHP**: the `CC_PHP_VERSION` of the production app (« PHP 8.5 » above). A project whose
   production still runs an older minor keeps a CI job that holds the code to it, until
   production moves.
