@@ -2610,8 +2610,9 @@ helper of the same name is a fatal error at suite load, not a failing assertion.
   check it with `debug:container cache.rate_limiter`.
 - `#[IsCsrfTokenValid]` throws `Security\Http\Exception\InvalidCsrfTokenException`, a 403
   `HttpException`, instead of the authentication exception that sent the user to the login
-  page: decide what a user with an expired token sees and handle it in a `kernel.exception`
-  listener, or every expired form becomes a Sentry error.
+  page, and every expired form becomes a Sentry error. A `kernel.exception` listener sends
+  the user back to the page they came from (a same-origin `Referer`, a safe internal page
+  otherwise) with a flash saying the session expired and to try again.
 - `loginUser()` reads the clock: a test replaces `clock` before calling it, or moves it
   with `get('clock')->modify()`.
 
