@@ -1156,6 +1156,18 @@ export function renderWithQueryClient(ui: ReactElement) {
 An island's test renders it the way the bridge mounts it: `render(ui, { wrapper: IslandProviders })`
 in a `renderIsland` helper, the test setup clearing the shared `queryClient` after each test.
 
+### Node ≥ 24.6: hand fetch Node's `File` during a multipart exchange
+
+Under jsdom, Node's fetch wraps an uploaded file with the global `File`, jsdom's, which
+cannot read it: every test that sends a `FormData` with a file fails
+(`RequestContentLengthMismatchError`), and msw's `request.formData()` throws. A setup file
+of its own, `assets/test-setup.node-file.ts`, imported by the jsdom setup, puts Node's
+`File` (`node:buffer`) back on the global while a `Request` with a `FormData` body is built
+and while a `formData()` reads, then restores jsdom's in a `finally`, with a counter for
+overlapping reads. It sits outside `vi.stubGlobal`, which only acts between tests, so it is
+the one exception to a guard against globals replaced by hand. It is removed once Vitest
+fixes the defect upstream (`watch.md`).
+
 ### Vitest + React 19 + shadcn gotchas
 
 **Portal-based primitives (Select, Dialog, Popover) are fragile in jsdom.** Portals, pointer events and focus traps all misbehave without a real layout engine. Two options:

@@ -78,12 +78,14 @@ with no date to go stale; this file keeps the why and the when.
   26 is the active LTS since 28 October and Clever's default Node (26.13.1). Node ships no
   corepack since 25, so the hook installs it from npm (`corepack` 0.36 supports 26), into
   `$HOME/.local`: proven on a Clever PHP build on 7 December 2026 (node 26.14.0, corepack
-  0.37.0, pnpm 11.29.0). Under Node 26, Vitest's jsdom environment breaks every
-  `FormData` carrying a file: undici builds its `File` from `globalThis.File`, which jsdom
-  replaces, so the upload fails (`RequestContentLengthMismatchError`) and msw cannot read
-  it; Node 22 is unaffected, and jsdom 31 and Vitest 5.1.2 do not fix it (7 December). A
-  project whose front tests send files stays on Node 22 until a Vitest or jsdom release
-  does, checked at each release. Since 1 December, Clever's `CC_NODE_VERSION` takes precedence over
+  0.37.0, pnpm 11.29.0). From Node 24.6 (undici 7.13, nodejs/undici#4362), Vitest's jsdom
+  environment breaks every `FormData` carrying a file: Vitest turns jsdom's files into Node
+  `Blob`s, which undici wraps with the global `File`, jsdom's, so the upload fails
+  (`RequestContentLengthMismatchError`) and msw's `request.formData()` throws. Not fixed in
+  Vitest 5.1.2, 5.2.0-beta.1 nor `main` on 7 December: vitest-dev/vitest#11587 (sending)
+  and #9135 (reading) are open, the fix in #11300 was closed unmerged. Until a release
+  fixes both, the jsdom setup carries the shim of reactony §9; remove it the day one does.
+  Since 1 December, Clever's `CC_NODE_VERSION` takes precedence over
   `engines.node`.
 
 - **Clever's shared PostgreSQL cluster** (the free `dev` plan, Paris) was still on 18.6 on
