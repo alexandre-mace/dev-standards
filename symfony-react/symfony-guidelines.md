@@ -696,7 +696,7 @@ listener, and the test goes green for the wrong reason.
 
 ### An action that must not run twice: `#[Lock]`
 
-An action that must not run twice at once for one resource takes `#[Lock('<resource>-{id}', ttl: …)]` (8.2), not an acquire/try/finally by hand: a conflict answers 409. The key keeps the exact string other callers build for the same resource. `#[Lock]` runs before `#[IsGranted]`, so a route whose voter answers 404 to hide a resource keeps its hand-written lock, or a stranger learns from the 409 that the resource exists.
+An action that must not run twice at once for one resource takes `#[Lock('<resource>-{id}', ttl: …)]` (8.2), not an acquire/try/finally by hand: a conflict answers 409. The key keeps the exact string other callers build for the same resource. A string key, `{id}` placeholders included, is taken on `kernel.controller`, before `#[IsGranted]`: on a route whose voter answers 404 to hide a resource, a stranger would learn from the 409 that it exists, so the key there is an `Expression` or a Closure reading `args`, declared below the `#[IsGranted]`, which then runs first. Either way the lock is taken before `#[MapRequestPayload]` maps the body: a key that needs the body reads `request.getPayload()`.
 
 ### Answering a failed attribute in the action
 
@@ -704,7 +704,7 @@ An action that answers a failed `#[IsCsrfTokenValid]`, `#[RateLimit]`, `#[Lock]`
 
 ### Listener order
 
-A listener whose place depends on another names it, `#[AsEventListener(after: FirewallListener::class, before: …)]` (8.2), with no `priority`, instead of a number explained by a comment: the compiler fails on contradictory constraints. Reference it by `::class`, never by a string: a reference to a listener that is not on the event is ignored without a word.
+A listener whose place depends on another names it, `#[AsEventListener(after: LocaleListener::class, before: …)]` (8.2), with no `priority`, instead of a number explained by a comment: the compiler fails on contradictory constraints. Reference it by `::class`, never by a string: a reference to a listener that is not on the event is ignored without a word. The firewall is the exception: in debug, so in dev and test, its class is `TraceableFirewallListener`, and a constraint on `FirewallListener::class` holds in prod only. A listener placed against the firewall keeps its `priority`, with the comment naming it.
 
 ### When to extract into Service/
 
@@ -2681,7 +2681,7 @@ helper of the same name is a fatal error at suite load, not a failing assertion.
   longer task needs a keepalive, and it replaces the lock of a provider of the same name:
   a schedule whose lock a listener refreshes stays out of the config.
 - A listener `priority` explained by a comment naming its neighbour: `before:` and
-  `after:` (§3 « Listener order »).
+  `after:` (§3 « Listener order »), unless the neighbour is the firewall.
 
 ### Two local failures that are never the code
 
@@ -3050,7 +3050,7 @@ Hard rules, everywhere. If you find them in existing code, that code is to refac
 - A GET that writes: POST with a CSRF token, a third party's imposed GET going to the accepted deviations with its reason
 - A route parameter without `requirements`: a forged URL turns into a 500 instead of a 404
 - A 200 `{ok: true}` for a success with nothing to return: 204
-- A listener `priority` explained by a comment naming its neighbour: `before:` / `after:`
+- A listener `priority` explained by a comment naming its neighbour other than the firewall: `before:` / `after:`
 
 **Domain / Service**
 - A `Domain/` class that **injects (in its constructor)** a Repository, EntityManager, HttpClient, Logger, Filesystem, another Service, an `Api/` class or `UrlGeneratorInterface`: Domain receives its data as parameters. Framework attributes (`Assert`, `OA`, `Groups`) stay allowed.
