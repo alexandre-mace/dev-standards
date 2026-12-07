@@ -12,6 +12,7 @@ no sub-agent**: the orchestrator already runs as many as the machine allows. You
 write your result to `<return file>` and answer with its counts only (files covered, findings
 per priority): the orchestrator keeps every return out of its own context. A targeted test or
 a read-only script to prove a point is allowed.
+Read with the Read and Grep tools, or a plain `cat`, `grep`, `git` inside `<repo>`: a `find -exec`, or a `cd` out of the repository, stops on an approval prompt nobody watches, and the pass waits for hours.
 
 ## Read first
 

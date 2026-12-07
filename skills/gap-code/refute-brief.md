@@ -12,6 +12,7 @@ the commit that wrote the lines (`git log -L`), and the guideline it cites (`<gu
 the project's `AGENTS.md`). You edit no file, commit nothing, run neither CI nor a server; a
 targeted test or a read-only script to prove a point is allowed. Write your verdicts to
 `<return file>` and answer with their counts only.
+Read with the Read and Grep tools, or a plain `cat`, `grep`, `git` inside `<repo>`: a `find -exec`, or a `cd` out of the repository, stops on an approval prompt nobody watches, and the pass waits for hours.
 
 What refutes a finding:
 
