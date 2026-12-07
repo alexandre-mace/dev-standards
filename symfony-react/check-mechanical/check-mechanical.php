@@ -2261,7 +2261,7 @@ function rules(): array
                 '/(?:\bnew\s+|#\[\s*|[\[,(]\s*)(?:Assert\\\\)?File\(/',
                 $c,
                 withoutComments($c, $p),
-                static fn (string $arguments): bool => str_contains($arguments, 'mimeTypes'),
+                static fn (string $arguments): bool => 1 === preg_match('/\bmimeTypes\s*:|[\'"]mimeTypes[\'"]\s*=>/', $arguments),
             ),
         ],
         'relance-en-boucle' => [
