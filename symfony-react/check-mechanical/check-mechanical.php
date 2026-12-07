@@ -1053,6 +1053,53 @@ function redundantColumnTypes(string $content): array
 }
 
 /**
+ * Un sens de tri Doctrine écrit en chaîne (`'ASC'`, `'DESC'`, toute casse) là où l'ORM 3.8
+ * l'a déprécié : `->orderBy()` et `->addOrderBy()` d'un QueryBuilder, `new Expr\OrderBy()`
+ * et `->add()` sur la variable qui en tient un, `#[ORM\OrderBy([… => 'ASC'])]`. Passent
+ * `findBy()`, qui prend encore la chaîne, le `setDefaultSort()` d'EasyAdmin, le
+ * `Criteria::orderBy([…])` de Collections, reconnu à son tableau, et le fichier qui
+ * construit sa requête avec le QueryBuilder de DBAL, dont `orderBy()` ne prend qu'une chaîne.
+ *
+ * @return list<array{int, string}>
+ */
+function stringSortDirections(string $content): array
+{
+    $searched = withoutPhpComments($content);
+    if (preg_match('/Doctrine\\\\DBAL\\\\Query\\\\QueryBuilder\b|->getConnection\(\)\s*->createQueryBuilder\(|\$conn(?:ection)?\s*->createQueryBuilder\(/', $searched)) {
+        return [];
+    }
+    $direction = '(?<![\w$])([\'"])(?i:asc|desc)\1';
+    $hits = refusedCalls(
+        '/->(?:add)?[oO]rderBy\(/',
+        $content,
+        $searched,
+        static fn (string $arguments): bool => !preg_match('/^\(\s*\[/', $arguments) && (bool) preg_match('/'.$direction.'/', $arguments),
+    );
+    $hits = [...$hits, ...refusedCalls(
+        '/\bnew\s+\\\\?(?:Doctrine\\\\ORM\\\\Query\\\\)?(?:Expr\\\\)?OrderBy\(/',
+        $content,
+        $searched,
+        static fn (string $arguments): bool => (bool) preg_match('/'.$direction.'/', $arguments),
+    )];
+    if (preg_match_all('/\$(\w+)\s*=\s*new\s+\\\\?(?:Doctrine\\\\ORM\\\\Query\\\\)?(?:Expr\\\\)?OrderBy\(/', $searched, $variables)) {
+        $hits = [...$hits, ...refusedCalls(
+            '/\$(?:'.implode('|', array_unique($variables[1])).')->add\(/',
+            $content,
+            $searched,
+            static fn (string $arguments): bool => (bool) preg_match('/'.$direction.'/', $arguments),
+        )];
+    }
+    $hits = [...$hits, ...refusedCalls(
+        '/#\[\s*(?:ORM\\\\)?OrderBy\(/',
+        $content,
+        $searched,
+        static fn (string $arguments): bool => (bool) preg_match('/=>\s*'.$direction.'/', $arguments),
+    )];
+
+    return sortedByLine($hits);
+}
+
+/**
  * Une boucle de relance écrite autour d'un appel HTTP : un `while` ou un `for` dont la
  * condition nomme un compteur d'essais (`$attempt`, `$retries`, `$maxTries`,
  * `MAX_ATTEMPTS`) et dont le corps (celui d'un `do … while` compris) appelle
@@ -2083,6 +2130,13 @@ function rules(): array
             'paths' => '#^src/#',
             'kind' => 'ajout',
             'find' => static fn (string $c): array => redundantColumnTypes($c),
+        ],
+        'direction-tri' => [
+            'message' => 'sens de tri Doctrine en chaîne (`\'ASC\'`, `\'DESC\'`) dans `orderBy()`, `addOrderBy()`, `Expr\\OrderBy` ou `#[ORM\\OrderBy]` : l\'ORM 3.8 l\'a déprécié, et `doctrine/deprecations` ne le signale qu\'une fois par run ; `\\SortDirection::Ascending` ou `\\SortDirection::Descending` (`findBy()` garde la chaîne)',
+            'ext' => ['php'],
+            'paths' => '#^(src|tests)/#',
+            'kind' => 'ajout',
+            'find' => static fn (string $c): array => stringSortDirections($c),
         ],
         'relance-en-boucle' => [
             'message' => 'boucle de relance autour de `->request()` (`while ($attempt < $max)`, `for (…; $retries…)`) : la relance se règle une fois, sur le client nommé (`retry_failed` de `framework.http_client`) ; une boucle de pagination passe',

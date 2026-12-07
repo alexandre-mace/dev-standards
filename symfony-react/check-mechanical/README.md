@@ -59,7 +59,7 @@ keeps an old occurrence passes. In a merge, a file the other branch renamed is n
 | Kind | Rules |
 |---|---|
 | fichier | `tiret-long`, `point-median`, `faute`, `trait-union`, `entite-html`, `diacritique-invisible`, `identifiant-constat`, `classe-inexistante`, `libelle-anglais`, `label-natif`, `case-native`, `main-ilot`, `boite-native`, `balise-en-chaine`, `pourcentage-colle`, `target-blank`, `hote-tiers`, `cdn-webflow`, `emoji-gabarit`, `emoji-stimulus`, `url-feve`, `contact-feve`, `chemin-relatif`, `choice-litteral`, `id-sans-borne`, `docblock-double`, `methode-depot`, `sommeil-test`, `gitignore-src`, `relance-a-la-main`, `image-sans-mime`, `mot-de-passe-en-caracteres`, `succes-sans-contenu`, `guillemets-anglais`, `guillemets-droits`, `capitale-sans-accent`, `ponctuation-detachee`, `icone-racine`, `main-gabarit`, `script-en-ligne`, `classe-en-morceaux`, `map-query-statut`, `ancre-sans-d`, `find-all`, `accord-parenthese`, `guillemets-message` |
-| ajout | `identifiant-audit`, `faute-recente`, `couleur-brute`, `blanc-noir`, `rgba`, `formulaire-twig`, `strict-types`, `classe-finale`, `commentaire-anglais`, `anglicisme`, `points-suspension`, `label-orphelin`, `contour-sans-anneau`, `couleur-litterale`, `contenu-attenue`, `hauteur-vh`, `taille-maison`, `chart-gabarit`, `style-en-ligne`, `non-applicable`, `balise-console`, `document-introuvable`, `guillemets-espace`, `milliers-espace`, `pourcentage-espace`, `ponctuation-espace`, `requete-a-la-main`, `assert-php`, `emoji-ilot`, `turbo-drive`, `controleur-stimulus`, `commande-invocable`, `type-colonne`, `cron-json`, `base-radix`, `cn-paquet`, `compilateur-eslint`, `reglage-pnpm`, `audit-pnpm`, `relance-en-boucle`, `dto-partiel`, `formulaire-symfony`, `sentry-trop-large` |
+| ajout | `identifiant-audit`, `faute-recente`, `couleur-brute`, `blanc-noir`, `rgba`, `formulaire-twig`, `strict-types`, `classe-finale`, `commentaire-anglais`, `anglicisme`, `points-suspension`, `label-orphelin`, `contour-sans-anneau`, `couleur-litterale`, `contenu-attenue`, `hauteur-vh`, `taille-maison`, `chart-gabarit`, `style-en-ligne`, `non-applicable`, `balise-console`, `document-introuvable`, `guillemets-espace`, `milliers-espace`, `pourcentage-espace`, `ponctuation-espace`, `requete-a-la-main`, `assert-php`, `emoji-ilot`, `turbo-drive`, `controleur-stimulus`, `commande-invocable`, `type-colonne`, `cron-json`, `base-radix`, `cn-paquet`, `compilateur-eslint`, `reglage-pnpm`, `audit-pnpm`, `relance-en-boucle`, `dto-partiel`, `formulaire-symfony`, `sentry-trop-large`, `direction-tri` |
 
 A **fichier** rule can read only the added lines of some paths, where the projects still
 hold old occurrences (`addedOnly`, shown by `--rules`): `target-blank` and `trait-union` in
@@ -129,6 +129,12 @@ component as data (`emoji="🌾"`), which that component may hide. These, with `
 held 46 `type-colonne`, 15 `formulaire-symfony` (the auth forms and the pieces of an
 EasyAdmin CRUD, which take an exception), 4 `audit-pnpm`, 2 `cron-json`, 2
 `relance-en-boucle`, and none of the others.
+
+`direction-tri` refuses `'ASC'` and `'DESC'` where ORM 3.8 deprecates them
+(`orderBy()`, `addOrderBy()`, `Expr\OrderBy`, `#[ORM\OrderBy]`) and lets `findBy()`,
+EasyAdmin's `setDefaultSort()` and an array handed to `Criteria::orderBy()` through. A file
+that uses DBAL's query builder, whose `orderBy()` takes only the string, is skipped. It is
+**ajout**, the three projects holding 72, 250 and 126 when it came.
 
 A rule that holds for one project only stays out of the script. `cta-je` (a button in
 « Je ») stays in the design system of the project that wants it: another asks for the
