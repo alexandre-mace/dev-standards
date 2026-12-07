@@ -706,7 +706,7 @@ An action that answers a failed `#[IsCsrfTokenValid]`, `#[RateLimit]`, `#[Lock]`
 
 ### Listener order
 
-A listener whose place depends on another names it, `#[AsEventListener(after: LocaleListener::class, before: …)]` (8.2), with no `priority`, instead of a number explained by a comment: the compiler fails on contradictory constraints. Reference it by `::class`, never by a string: a reference to a listener that is not on the event is ignored without a word. The firewall is the exception: in debug, so in dev and test, its class is `TraceableFirewallListener`, and a constraint on `FirewallListener::class` holds in prod only. A listener placed against the firewall keeps its `priority`, with the comment naming it.
+A listener whose place depends on another names it, `#[AsEventListener(after: LocaleListener::class, before: …)]` (8.2), with no `priority`, instead of a number explained by a comment: the compiler fails on contradictory constraints. Reference it by `::class`, never by a string: a reference to a listener that is not on the event is ignored without a word. The firewall runs as `TraceableFirewallListener` in debug, so in dev and test, and as `FirewallListener` in prod: a listener placed against it names both, through one project constant (`before: FirewallListeners::CLASSES`), since a constraint on `FirewallListener::class` alone holds in prod only, where no test checks it.
 
 ### When to extract into Service/
 
@@ -1192,7 +1192,7 @@ services:
             $fillExtraContext: true                   # else the log context is dropped
 ```
 
-- **The account by its id.** A `kernel.request` listener (priority 0, after the firewall)
+- **The account by its id.** A `kernel.request` listener (`after: FirewallListeners::CLASSES`)
   sets `UserDataBag::createFromUserIdentifier((string) $user->getId())` on the scope, an
   admin account prefixed `admin:` since its id lives in another table, the impersonating
   account's id in the metadata. Sentry then counts the people an issue reaches, and
@@ -2688,7 +2688,7 @@ helper of the same name is a fatal error at suite load, not a failing assertion.
   longer task needs a keepalive, and it replaces the lock of a provider of the same name:
   a schedule whose lock a listener refreshes stays out of the config.
 - A listener `priority` explained by a comment naming its neighbour: `before:` and
-  `after:` (§3 « Listener order »), unless the neighbour is the firewall.
+  `after:` (§3 « Listener order »), the firewall included.
 
 ### Two local failures that are never the code
 
@@ -3057,7 +3057,7 @@ Hard rules, everywhere. If you find them in existing code, that code is to refac
 - A GET that writes: POST with a CSRF token, a third party's imposed GET going to the accepted deviations with its reason
 - A route parameter without `requirements`: a forged URL turns into a 500 instead of a 404
 - A 200 `{ok: true}` for a success with nothing to return: 204
-- A listener `priority` explained by a comment naming its neighbour other than the firewall: `before:` / `after:`
+- A listener `priority` explained by a comment naming its neighbour, the firewall included: `before:` / `after:`
 
 **Domain / Service**
 - A `Domain/` class that **injects (in its constructor)** a Repository, EntityManager, HttpClient, Logger, Filesystem, another Service, an `Api/` class or `UrlGeneratorInterface`: Domain receives its data as parameters. Framework attributes (`Assert`, `OA`, `Groups`) stay allowed.
