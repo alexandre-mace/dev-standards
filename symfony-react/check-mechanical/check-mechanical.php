@@ -2171,6 +2171,13 @@ function rules(): array
             'kind' => 'ajout',
             'find' => static fn (string $c): array => stringSortDirections($c),
         ],
+        'csrf-a-la-main' => [
+            'message' => 'jeton CSRF vérifié à la main dans un contrôleur (`$this->isCsrfTokenValid()`) : `#[IsCsrfTokenValid(new Expression(\'"id-" ~ args["x"].getId()\'))]`, et un argument `?InvalidCsrfTokenException` pour une action qui répond par son propre message ; un jeton expiré passe alors par le listener qui renvoie à la page (symfony-guidelines, « Moving to 8.2 »)',
+            'ext' => ['php'],
+            'paths' => '#^src/Controller/#',
+            'kind' => 'ajout',
+            'find' => static fn (string $c, string $p): array => matches('/->isCsrfTokenValid\\(/', $c, withoutComments($c, $p)),
+        ],
         'relance-en-boucle' => [
             'message' => 'boucle de relance autour de `->request()` (`while ($attempt < $max)`, `for (…; $retries…)`) : la relance se règle une fois, sur le client nommé (`retry_failed` de `framework.http_client`) ; une boucle de pagination passe',
             'ext' => ['php'],
