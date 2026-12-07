@@ -37,8 +37,8 @@ reaches a fix lot as a defect.
 **The tooling alone, after a watch** (`/gap-code tooling`). It runs sections 1, 3 and 4,
 plus, from section 2, whether the gate refuses each mechanical rule, and reads no zone and
 no theme: the code's own findings wait for a full pass. A floor or a reference version
-that a `/gap-sota` moved, and the migration steps the guideline names for that bump, are
-its usual work. Like a delta, it writes no `docs/gap-analysis.md`, and its Haute and
+that a `/gap-sota` moved, and the migration steps the guideline names for that bump,
+what it lets the code delete included, are its usual work. Like a delta, it writes no `docs/gap-analysis.md`, and its Haute and
 Moyenne findings go through the refutation of section 5, then to a fix lot.
 
 ## 1. Identify the stack, read its guidelines in full

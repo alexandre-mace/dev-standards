@@ -47,7 +47,7 @@ Where to look:
 - Release notes and migration guides, often `UPGRADE.md` or `CHANGELOG.md`
 - RFCs and roadmap discussions
 
-Three things a version bump alone will not tell you:
+Four things a version bump alone will not tell you:
 
 - **Security floors.** An advisory raising a minimum version is the highest-value
   finding this skill produces. Look for them explicitly.
@@ -55,6 +55,10 @@ Three things a version bump alone will not tell you:
   stable" in several places. Go and check whether X is stable now. This is the most
   common way guidelines go quietly stale.
 - **Deprecations already merged** on the next branch, worth anticipating.
+- **What a release lets us delete.** Read its new features (the "New in" posts, the
+  changelog), not only its upgrade notes: a feature that replaces code we write by hand
+  becomes the rule, and the guideline's list for that version bump names what it deletes,
+  so `/gap-code` finds the code.
 
 Never:
 
