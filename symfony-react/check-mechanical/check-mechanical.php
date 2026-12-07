@@ -2256,6 +2256,14 @@ function rules(): array
             'kind' => 'ajout',
             'find' => static fn (string $c, string $p): array => matches('/\bpnpm\s+audit\b[^\n;&|]*?\s(?:--prod|-P|--audit-level)(?![\w-])/', $c, withoutComments($c, $p)),
         ],
+        'fichier-index' => [
+            'message' => 'fichier `index` qui ré-exporte : importer depuis le fichier qui déclare, un `index` seulement pour un jeu de variantes (exception motivée)',
+            'ext' => ['ts', 'tsx'],
+            'paths' => '#^assets/(?:.*/)?index\\.tsx?$#',
+            'except' => '#^assets/lib/api/#',
+            'kind' => 'ajout',
+            'find' => static fn (string $c): array => [[1, 'index']],
+        ],
         'gitignore-src' => [
             'message' => '`.gitignore` sous src/ : le dépôt n\'a qu\'un .gitignore de code, à la racine',
             'ext' => ['gitignore'],
