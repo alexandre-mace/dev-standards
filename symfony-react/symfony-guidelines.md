@@ -418,7 +418,7 @@ class StepRules
 }
 ```
 
-A one-rule `Assert\Callback` on one property is written in the attribute (8.2, PHP 8.5): a static closure returning a `bool`, plus `message`. A method stays for a rule that raises several violations or builds its message.
+A one-rule `Assert\Callback` on one property is written in the attribute (8.2, PHP 8.5): a `static function (…): bool { return …; }` closure, plus `message`; an arrow function (`static fn`) is a fatal error in an attribute (« Constant expression contains invalid operations »). A method stays for a rule that raises several violations or builds its message.
 
 ### Calculator
 
@@ -635,7 +635,7 @@ $request->request->get('field');    // body (POST)
 $request->attributes->get('id');    // route params (also available as a typed parameter)
 ```
 
-Prefer the mapping attributes (`#[MapRequestPayload]`, `#[MapQueryString]`) over direct bag access. A query parameter that names an entity or a date is typed as such under `#[MapQueryParameter]` (8.2), not read as an `int` or a `string` and converted in the body: an unknown id then answers 404, so check what the route answered before.
+Prefer the mapping attributes (`#[MapRequestPayload]`, `#[MapQueryString]`) over direct bag access. A query parameter that names an entity or a date is typed as such under `#[MapQueryParameter]` (8.2), not read as an `int` or a `string` and converted in the body: an unknown id then answers 404, so check what the route answered before. A class type skips the attribute's `filter_var` and hands the raw string to `find()`: on an integer identifier, `?id=abc` or a value past int4 answers 500 on PostgreSQL (22P02, 22003). An entity with an integer identifier is therefore read as a bounded `int` (`options: ['min_range' => 1, 'max_range' => 2147483647]`) and found in the body; a UUID identifier, whose conversion error `find()` turns into a 404, is typed as the entity.
 
 ### A GET never writes
 
