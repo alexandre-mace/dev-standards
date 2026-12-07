@@ -1,0 +1,5 @@
+{# Avant : farm|serialize dans react_component(). #}
+<div {{ react_component('Farm', {
+    farm: farm|normalize('json', { groups: ['farm:read'] }),
+}) }}></div>
+<script type="application/json">{{ farm|serialize('json') }}</script>

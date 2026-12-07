@@ -1,0 +1,6 @@
+framework:
+    lock:
+        main: 'postgresql+advisory://db/app'
+        other:
+            service_id: doctrine.dbal.default_connection
+            advisory: true
