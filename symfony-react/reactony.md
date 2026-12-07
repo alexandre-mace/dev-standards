@@ -673,36 +673,32 @@ assets/
 <div {{ react_component('mon_domaine/MonComposant', { ... }) }}></div>
 ```
 
-Every component mounted from Twig is an **isolated React app**. If it uses TanStack Query (`useQuery`, `useMutation`), it has to wrap itself in a `<QueryClientProvider>`:
+Every component mounted from Twig is an **isolated React app**, and TanStack Query
+(`useQuery`, `useMutation`) needs a `QueryClientProvider` above it. **The mounting bridge
+sets it, once for every island**: the vendored controller of « The proven path » (§6 Vite,
+`assets/lib/reactIslands.ts`) renders each island inside `IslandProviders`
+(`assets/lib/islandProviders.tsx`), imported next to the island's chunk so TanStack Query
+stays out of the page entry:
 
 ```tsx
-import { QueryClientProvider } from "@tanstack/react-query";
-import { queryClient } from "@/lib/queryClient";
-
-const MonComposantApp = (props: MonComposantProps) => { /* ... useQuery, useMutation ... */ };
-
-// Wrapper for the Twig mount
-const MonComposant = (props: MonComposantProps) => (
-  <QueryClientProvider client={queryClient}>
-    <MonComposantApp {...props} />
-  </QueryClientProvider>
-);
-
-export default MonComposant;
+// assets/lib/islandProviders.tsx
+export function IslandProviders({ children }: { children: ReactNode }) {
+  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+}
 ```
 
-The `queryClient` is shared globally (`assets/lib/queryClient.ts`), never recreated per component.
+The `queryClient` is shared globally (`assets/lib/queryClient.ts`), never recreated per
+component. An island never writes its own `<QueryClientProvider>`: an oxlint rule refuses
+it outside `islandProviders.tsx`. A project still on ux-react's own controller has nowhere to set it: it vendors the controller for this too.
 
-**The split into two components is the point, not a style choice.** Calling a TanStack
-Query hook in the same component that returns the provider puts the hook **above** the
-provider in the tree: `No QueryClient set, use QueryClientProvider to set one`. With no
+**Why the bridge and not each island.** An island that forgot its provider, or called a
+Query hook in the same component that returned it (the hook then sits **above** the
+provider), crashes with `No QueryClient set, use QueryClientProvider to set one`. With no
 error boundary, React unmounts the root, so the page is **blank, usually with nothing in
 the console** beyond a React warning naming the component. On one project that shipped an
 entire tool blank in production for four months, reported by a user, invisible in the
-server logs since the crash is fully client-side.
-
-Inner component holds the hooks, exported wrapper holds the provider. And one provider
-only: a nested second one costs no crash but renders a second `<Toaster />`.
+server logs since the crash is fully client-side. Set by the bridge, the provider cannot be
+forgotten, and a second nested one (which renders a second `<Toaster />`) cannot appear.
 
 To recover the real error behind a blank island, wrap the inner component in a temporary
 class error boundary whose `componentDidCatch` logs `error.stack`, read the console, then
@@ -1155,6 +1151,9 @@ export function renderWithQueryClient(ui: ReactElement) {
 
 `retry: false` + `gcTime: 0` give you immediate errors and no cache bleeding between tests.
 
+An island's test renders it the way the bridge mounts it: `render(ui, { wrapper: IslandProviders })`
+in a `renderIsland` helper, the test setup clearing the shared `queryClient` after each test.
+
 ### Vitest + React 19 + shadcn gotchas
 
 **Portal-based primitives (Select, Dialog, Popover) are fragile in jsdom.** Portals, pointer events and focus traps all misbehave without a real layout engine. Two options:
@@ -1232,7 +1231,7 @@ Hard rules on the frontend. If you find them in existing code, that code is to r
 - A bare `fetch()`: use the generated SDK functions (`postX`, `getY`…)
 - A mutation without `handleSdkError`: the 422s are silently lost for the user
 - `new QueryClient()` inside a component: import the shared `queryClient`
-- A component mounted from Twig that uses `useQuery` / `useMutation` without a `<QueryClientProvider>` wrapper
+- A `<QueryClientProvider>` written in an island: the mounting bridge sets it (`IslandProviders`, §6)
 
 **Forms**
 - `useState` for the state of a multi-field form with validation: use RHF + Zod
