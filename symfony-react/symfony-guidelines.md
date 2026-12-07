@@ -2635,12 +2635,13 @@ helper of the same name is a fatal error at suite load, not a failing assertion.
   `roles` next to `allow_if`, is deprecated. Write a single `allow_if`
   (`is_granted("ROLE_ADMIN") or is_granted("ROLE_SUPPORT")`) or a role both inherit;
   splitting it into two rules does not work, since only the first matching rule applies.
-- `cache.rate_limiter` moves back to `cache.app` without a word: the RateLimiterBundle
-  defines it with `parent: cache.app` after `framework.cache.pools` is read, so a pool
-  declared there is overridden, and login throttling counts on each instance's disk again,
-  reset by every deploy. Declare it under `services:` in `cache.yaml` (`parent:
+- `cache.rate_limiter` and `cache.scheduler` move back to `cache.app` without a word: the
+  RateLimiterBundle and the SchedulerBundle define them with `parent: cache.app` after
+  `framework.cache.pools` is read, so a pool declared there is overridden. Login
+  throttling then counts on each instance's disk again, and the schedule's state is lost,
+  both reset by every deploy. Declare them under `services:` in `cache.yaml` (`parent:
   cache.adapter.doctrine_dbal`, `tags: [cache.pool]`), which loads after the bundles, and
-  check it with `debug:container cache.rate_limiter`.
+  check them with `debug:container`.
 - `#[IsCsrfTokenValid]` throws `Security\Http\Exception\InvalidCsrfTokenException`, a 403
   `HttpException`, instead of the authentication exception that sent the user to the login
   page, and every expired form becomes a Sentry error. A `kernel.exception` listener sends
