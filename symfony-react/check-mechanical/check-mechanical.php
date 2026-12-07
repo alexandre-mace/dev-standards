@@ -2047,7 +2047,7 @@ function rules(): array
             'message' => 'borne décimale rendue par `{{ min }}`, `{{ max }}` ou `{{ compared_value }}` : Symfony l\'écrit avec un point (« 0.25 ») ; la borne écrite en français dans le message (« 0,25 »)',
             'ext' => ['php'],
             'paths' => '#^src/#',
-            'kind' => 'ajout',
+            'kind' => 'fichier',
             'find' => static fn (string $c, string $p): array => refusedCalls(
                 '/(?:\\bnew\\s+|#\\[\\s*|[\\[,(]\\s*)(?:Assert\\\\)?(?:Range|GreaterThan|GreaterThanOrEqual|LessThan|LessThanOrEqual)\\(/',
                 $c,
