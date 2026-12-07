@@ -102,6 +102,8 @@ the PHPUnit, Vitest and Playwright suites included, on the branch merged with ma
 **TwigStan runs after PHPStan in `bin/ci-local` and CI**, not in the hook (about 30 s): PHPStan on
 the templates, with the context the controllers pass them. A baseline freezes the errors found when
 it arrives, so only new ones fail, and its loader boots the kernel in `test`, where `twig` is reachable.
+`twigstan.php` calls `analyzeTemplatesWithoutContext()`: without it a template no PHP call renders,
+a `template:` route's included, is never analysed; vendor templates (EasyAdmin's) are excluded by path.
 
 ### Definition of Done
 
