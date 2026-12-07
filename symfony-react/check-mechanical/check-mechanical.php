@@ -2028,6 +2028,34 @@ function rules(): array
                 static fn (string $arguments): bool => !str_contains($arguments, 'mimeTypes'),
             ),
         ],
+        'taille-anglaise' => [
+            'message' => 'taille de fichier que Symfony écrit en anglais (`{{ suffix }}` donne « MB », « kB », `{{ size }}` un point décimal), ou `maxSize` sans `maxSizeMessage`, dont le message par défaut fait de même : un `maxSizeMessage` qui écrit la limite en français (« 20 Mo »)',
+            'ext' => ['php'],
+            'paths' => '#^src/#',
+            'kind' => 'ajout',
+            'find' => static fn (string $c, string $p): array => array_merge(
+                refusedCalls(
+                    '/(?:\\bnew\\s+|#\\[\\s*|[\\[,(]\\s*)(?:Assert\\\\)?(?:File|Image)\\(/',
+                    $c,
+                    withoutComments($c, $p),
+                    static fn (string $arguments): bool => str_contains($arguments, 'maxSize') && !str_contains($arguments, 'maxSizeMessage'),
+                ),
+                matches('/\\{\\{ ?(?:suffix|size) ?\\}\\}/', $c, withoutComments($c, $p)),
+            ),
+        ],
+        'decimale-anglaise' => [
+            'message' => 'borne décimale rendue par `{{ min }}`, `{{ max }}` ou `{{ compared_value }}` : Symfony l\'écrit avec un point (« 0.25 ») ; la borne écrite en français dans le message (« 0,25 »)',
+            'ext' => ['php'],
+            'paths' => '#^src/#',
+            'kind' => 'ajout',
+            'find' => static fn (string $c, string $p): array => refusedCalls(
+                '/(?:\\bnew\\s+|#\\[\\s*|[\\[,(]\\s*)(?:Assert\\\\)?(?:Range|GreaterThan|GreaterThanOrEqual|LessThan|LessThanOrEqual)\\(/',
+                $c,
+                withoutComments($c, $p),
+                static fn (string $arguments): bool => 1 === preg_match('/\\b(?:min|max|value):\\s*-?\\d+\\.\\d/', $arguments)
+                    && 1 === preg_match('/\\{\\{ ?(?:min|max|compared_value) ?\\}\\}/', $arguments),
+            ),
+        ],
         'mot-de-passe-en-caracteres' => [
             'message' => 'mot de passe borné par `Length(max:)` en caractères : le hacheur compte en octets, et un mot de passe accentué passerait la validation pour lever au hachage ; `countUnit: Assert\\Length::COUNT_BYTES`',
             'ext' => ['php'],
