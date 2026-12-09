@@ -91,7 +91,8 @@ regressed since that time, in production:
 - A few minutes after the verdict is the earliest it means anything: an error needs a request
   to happen. Say how long after the deploy you looked.
 - The script declared the release, its commits and the deploy to Sentry, so a `Fixes <ISSUE>`
-  in a shipped commit resolves its issue. When its output says the release was not declared,
+  in a shipped commit resolves its issue, once Sentry has fetched the commits from GitHub:
+  about three minutes, so the issue stays open until then. When its output says the release was not declared,
   resolve such an issue by hand, with the reason in a comment.
 
 ## Report
