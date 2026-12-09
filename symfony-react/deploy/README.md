@@ -44,6 +44,14 @@ before, Sentry after) are in that skill. The script only does what a script can 
   `--before` makes `clever logs` stop instead of streaming, and the call is killed after
   60 s anyway. Colours and blank lines removed. When it cannot be read, the script gives
   the command.
+- **The release declared to Sentry** once production is OK: `prod@<sha>`, the name the SDK
+  gives it, with its commits since the previous `origin/main` and a deploy in `prod`, so a
+  `Fixes <ISSUE>` resolves its issue and Sentry names suspect commits. The organisation,
+  project and region come from the project's `.sentryclirc` (`[defaults]` `org`, `project`,
+  `url`), the token from the macOS keychain, service `sentry-org-token`, account `<org>`,
+  through `curl -H @-` so it never shows in `ps`. The repository must be connected in Sentry
+  (GitHub integration). Never fatal: without `.sentryclirc` or token, or on an HTTP error,
+  the script says so and exits as the deployment did.
 - **One relaunch at most per run**, with `clever restart --app <id> --commit <sha>`, which
   hands back once the deployment has started (`--exit-on deploy-start`), the script then
   following it like any other. Two causes, seen in production:

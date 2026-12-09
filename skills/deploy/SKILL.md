@@ -90,6 +90,9 @@ regressed since that time, in production:
 - Nothing new is a result too: say what was searched (project, window, environment).
 - A few minutes after the verdict is the earliest it means anything: an error needs a request
   to happen. Say how long after the deploy you looked.
+- The script declared the release, its commits and the deploy to Sentry, so a `Fixes <ISSUE>`
+  in a shipped commit resolves its issue. When its output says the release was not declared,
+  resolve such an issue by hand, with the reason in a comment.
 
 ## Report
 

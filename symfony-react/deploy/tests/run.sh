@@ -71,6 +71,34 @@ commit=$(git -C "$FAKE/origin.git" rev-parse "$branch")
 }
 EOF
 chmod +x "$TMP/bin/clever"
+
+# The fake keychain: the token of an org, when the test wrote one.
+cat > "$TMP/bin/security" << 'EOF'
+#!/usr/bin/env bash
+while [ $# -gt 0 ]; do [ "$1" = -a ] && account=$2; shift; done
+cat "$FAKE/token-$account" 2> /dev/null || exit 44
+EOF
+# The fake curl: logs the method, the URL, whether the header carried the token and the
+# body, then answers the next code of the codes file (201 when none is left).
+cat > "$TMP/bin/curl" << 'EOF'
+#!/usr/bin/env bash
+method=GET
+while [ $# -gt 0 ]; do
+    case "$1" in
+        -X) method=$2; shift ;;
+        --data) data=$2; shift ;;
+        http*) url=$1 ;;
+    esac
+    shift
+done
+header=$(cat)
+case "$header" in *"Bearer $(cat "$FAKE"/token-* 2> /dev/null)"*) auth=token ;; *) auth=none ;; esac
+echo "$method $url $auth $data" >> "$FAKE/sentry-calls"
+code=201
+if [ -s "$FAKE/codes" ]; then code=$(head -1 "$FAKE/codes"); tail -n +2 "$FAKE/codes" > "$FAKE/codes.next"; mv "$FAKE/codes.next" "$FAKE/codes"; fi
+printf '%s' "$code"
+EOF
+chmod +x "$TMP/bin/clever" "$TMP/bin/security" "$TMP/bin/curl"
 export PATH=$TMP/bin:$PATH
 
 failures=0
@@ -388,6 +416,61 @@ echo OK > "$FAKE/state-app_prod"
 out=$("$DEPLOY" --remove-worktree --timeout 10 2>&1); code=$?
 check 'depuis le checkout principal, rien à retirer, code 0' $code 0
 check '  la branche reste' "$(git branch --show-current)" feature
+
+# --- The release declared to Sentry -----------------------------------------------------
+
+sentry_project() {
+    printf '[defaults]\norg = acme\nproject = site\nurl = https://de.sentry.io\n' > .sentryclirc
+    git add .sentryclirc && git commit -qm sentryclirc && git push -q origin HEAD:main 2> /dev/null
+    # The address GitHub gives, rewritten to the test's origin.
+    git config url."$FAKE/origin.git".insteadOf git@github.com:acme/site.git
+    git remote set-url origin git@github.com:acme/site.git
+    git checkout -qb sentry && echo more > more.txt && git add more.txt && git commit -qm more
+}
+
+fresh
+echo OK > "$FAKE/state-app_prod"
+"$DEPLOY" --timeout 10 > /dev/null 2>&1
+check 'sans .sentryclirc, aucun appel à Sentry' "$([ -f "$FAKE/sentry-calls" ] && echo appel || echo aucun)" aucun
+
+fresh
+echo OK > "$FAKE/state-app_prod"
+sentry_project
+previous=$(origin_main)
+echo jeton > "$FAKE/token-acme"
+out=$("$DEPLOY" --timeout 10 2>&1); code=$?
+sha=$(git rev-parse HEAD)
+check 'release déclarée à Sentry, code 0' $code 0
+contains '  la sortie le dit' "$out" "release prod@$sha déclarée"
+first=$(sed -n 1p "$FAKE/sentry-calls")
+contains "  la release va à l'organisation, sur la région, avec le jeton" "$first" "POST https://de.sentry.io/api/0/organizations/acme/releases/ token"
+contains '  avec son projet et ses commits depuis le précédent' "$first" "\"projects\":[\"site\"],\"refs\":[{\"repository\":\"acme/site\",\"commit\":\"$sha\",\"previousCommit\":\"$previous\"}]"
+contains '  puis son déploiement en prod' "$(sed -n 2p "$FAKE/sentry-calls")" "POST https://de.sentry.io/api/0/organizations/acme/releases/prod%40$sha/deploys/ token {\"environment\":\"prod\"}"
+
+fresh
+echo OK > "$FAKE/state-app_prod"
+sentry_project
+echo jeton > "$FAKE/token-acme"
+printf '208\n' > "$FAKE/codes"
+out=$("$DEPLOY" --timeout 10 2>&1); code=$?
+check 'release déjà créée par le SDK : ses commits posés par PUT, code 0' $code 0
+contains '  le PUT suit le 208' "$(sed -n 2p "$FAKE/sentry-calls")" "PUT https://de.sentry.io/api/0/organizations/acme/releases/prod%40$(git rev-parse HEAD)/ token"
+
+fresh
+echo OK > "$FAKE/state-app_prod"
+sentry_project
+out=$("$DEPLOY" --timeout 10 2>&1); code=$?
+check 'sans jeton dans le trousseau, le déploiement reste un succès, code 0' $code 0
+contains '  la sortie dit le jeton manquant' "$out" 'pas de jeton sentry-org-token/acme'
+
+fresh
+echo OK > "$FAKE/state-app_prod"
+sentry_project
+echo jeton > "$FAKE/token-acme"
+printf '401\n' > "$FAKE/codes"
+out=$("$DEPLOY" --timeout 10 2>&1); code=$?
+check 'Sentry refuse la release : le déploiement reste un succès, code 0' $code 0
+contains '  la sortie donne le code' "$out" '(HTTP 401)'
 
 echo
 if [ "$failures" -gt 0 ]; then

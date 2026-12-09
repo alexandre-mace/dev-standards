@@ -125,6 +125,7 @@ git rev-parse --verify --quiet origin/main > /dev/null || refuse "origin/main n'
 
 SHA=$(git rev-parse HEAD)
 SHORT=$(git rev-parse --short HEAD)
+PREVIOUS=$(git rev-parse origin/main)
 
 # Deployments older than this are not ours. A margin covers a clock that drifts from
 # CleverCloud's.
@@ -350,6 +351,42 @@ DEPLOYED_AT=$(date '+%Y-%m-%d %H:%M')
 follow "$APP_ID" "$SHA" "$SINCE_MS" production
 code=$?
 [ "$code" -eq 0 ] || exit "$code"
+
+# --- The release declared to Sentry ------------------------------------------------------
+
+# The SDK names its release prod@<commit> but only creates it at the first event, with no
+# commits: Sentry cannot resolve a « Fixes <ISSUE> » nor name a suspect commit. The release,
+# its commits since the previous production commit and the deploy are declared here, from
+# the project's .sentryclirc (org, project, url) and an organization token in the macOS
+# keychain (service sentry-org-token, account <org>). Never fatal: production is deployed.
+sentry_ini() { sed -n "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*//p" "$SENTRY_RC" | head -1 | tr -d '\r'; }
+sentry_api() {
+    printf 'Authorization: Bearer %s\nContent-Type: application/json\n' "$SENTRY_TOKEN" \
+        | curl --silent --show-error --max-time 30 --output /dev/null --write-out '%{http_code}' \
+            -H @- -X "$1" --data "$3" "$SENTRY_URL/api/0/organizations/$SENTRY_ORG/$2"
+}
+declare_release() {
+    local project repo version refs code
+    SENTRY_RC=$ROOT/.sentryclirc
+    [ -f "$SENTRY_RC" ] || SENTRY_RC=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/.sentryclirc
+    [ -f "$SENTRY_RC" ] || { say "Sentry : pas de .sentryclirc, release non déclarée."; return 0; }
+    SENTRY_ORG=$(sentry_ini org) project=$(sentry_ini project) SENTRY_URL=$(sentry_ini url)
+    SENTRY_URL=${SENTRY_URL:-https://sentry.io}
+    [ -n "$SENTRY_ORG" ] && [ -n "$project" ] || { say "Sentry : .sentryclirc sans org ni project, release non déclarée." >&2; return 0; }
+    command -v security > /dev/null && SENTRY_TOKEN=$(security find-generic-password -s sentry-org-token -a "$SENTRY_ORG" -w 2> /dev/null) || SENTRY_TOKEN=
+    [ -n "$SENTRY_TOKEN" ] || { say "Sentry : pas de jeton sentry-org-token/$SENTRY_ORG dans le trousseau, release non déclarée." >&2; return 0; }
+    repo=$(git config --get remote.origin.url | sed -E 's#^(git@[^:]+:|https?://[^/]+/)##; s#\.git$##')
+    version=prod@$SHA
+    refs=$(php -r 'echo json_encode(["version" => $argv[1], "projects" => [$argv[2]], "refs" => [array_filter(["repository" => $argv[3], "commit" => $argv[4], "previousCommit" => $argv[5] === $argv[4] ? null : $argv[5]])]], JSON_UNESCAPED_SLASHES);' "$version" "$project" "$repo" "$SHA" "$PREVIOUS")
+    code=$(sentry_api POST releases/ "$refs")
+    # 208: the SDK created it first, at an event; its commits are set on the existing release.
+    [ "$code" = 208 ] && code=$(sentry_api PUT "releases/$(php -r 'echo rawurlencode($argv[1]);' "$version")/" "$refs")
+    case "$code" in 2??) ;; *) say "Sentry : la release $version n'a pas été déclarée (HTTP $code)." >&2; return 0 ;; esac
+    code=$(sentry_api POST "releases/$(php -r 'echo rawurlencode($argv[1]);' "$version")/deploys/" '{"environment":"prod"}')
+    case "$code" in 2??) say "Sentry : release $version déclarée, avec ses commits depuis ${PREVIOUS:0:8} et son déploiement." ;;
+        *) say "Sentry : release $version déclarée, mais pas son déploiement (HTTP $code)." >&2 ;; esac
+}
+declare_release
 
 say "Sentry : regarder les issues nouvelles ou en hausse depuis $DEPLOYED_AT, environnement de production, avant d'annoncer le déploiement."
 FINAL=0
