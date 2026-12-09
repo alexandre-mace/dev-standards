@@ -49,7 +49,9 @@ before, Sentry after) are in that skill. The script only does what a script can 
   `Fixes <ISSUE>` resolves its issue and Sentry names suspect commits. The organisation,
   project and region come from the project's `.sentryclirc` (`[defaults]` `org`, `project`,
   `url`), the token from the macOS keychain, service `sentry-org-token`, account `<org>`,
-  through `curl -H @-` so it never shows in `ps`. The repository must be connected in Sentry
+  through `curl -H @-` so it never shows in `ps`. Store it from the clipboard with
+  `printf 'add-generic-password -U -s sentry-org-token -a <org> -w %s\n' "$(pbpaste)" | security -i`:
+  the `-w` prompt keeps 128 characters and cuts an organisation token (a 401). The repository must be connected in Sentry
   (GitHub integration). Never fatal: without `.sentryclirc` or token, or on an HTTP error,
   the script says so and exits as the deployment did.
 - **One relaunch at most per run**, with `clever restart --app <id> --commit <sha>`, which
