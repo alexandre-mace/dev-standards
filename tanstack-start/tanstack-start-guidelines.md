@@ -104,6 +104,7 @@ TypeScript strict, Biome for lint and format. Commit the generated route tree.
 - **Server state is not client state.** TanStack Query owns anything that comes from the server. Zustand is for genuinely global client state (a theme, a sidebar, a wizard in progress), never as a cache.
 - **Server functions instead of endpoints.** Write an API route only for a real external consumer.
 - **When the app needs a backend, it is Convex.** Schema, queries, mutations and actions live in TypeScript next to the app, which is what lets an agent work across the seam. Data migrations go through `@convex-dev/migrations`, never a hand-rolled `take(n)` loop. An app that stores nothing needs none of this.
+- **Data that must stay in France** (FEVE's internal tools, `atelier`) is the one exception: Clever Cloud in Paris, PostgreSQL through Drizzle, Better Auth for accounts, scaffolded with `--deployment nitro --add-ons better-auth,drizzle`.
 - **Validate at the boundary, once**, with Zod. The inferred type flows from there.
 - **If there are accounts, guard them in a layout route**, never leaf by leaf. Clerk by default, Better Auth when self-hosting is required, never both.
 - **One library per job.** One form library, one validation library, one auth provider.
