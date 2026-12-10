@@ -9,7 +9,7 @@ the build's verdict instead of announcing a deploy that failed. Bash 3.2 or late
 
 ```sh
 deploy                       # push HEAD to main, follow the production deployment
-deploy --preprod             # then bring preprod back in line with main
+deploy --preprod             # then bring preprod back in line with main, or merge main into its UAT
 deploy --remove-worktree     # then remove this worktree and its branch, local and remote
 deploy --app <alias|id>      # follow another application than the prod alias
 deploy --timeout <s>         # bound on the wait for the verdict, 1800 by default
@@ -91,9 +91,14 @@ next UAT starts from what is in production rather than from older tests.
   it is; merges are left out, their content being the commits they bring. Not
   `git cherry`, which compares only with the commits of main missing from preprod: a branch
   rebased after its UAT leaves preprod with both hashes of the same patch, and the UAT one
-  read as absent. If one is absent, preprod stays as it is, the
-  commits are printed with their author, and the exit code is 4: deploying them or dropping
-  them is a decision, and someone may be testing them. `--uat` lists the same commits and stops on them.
+  read as absent.
+- **Otherwise, main merged in beside them.** The commits main lacks are printed with their
+  author and stay: someone may be testing them. Left out, preprod kept the UAT copy of a
+  change finished on main after its UAT, under other hashes, and the next branch cut from
+  main conflicted with it on code already in production (seen December 2026). A
+  conflicting file that no UAT commit touches takes main's version; one the UAT touches
+  leaves preprod as it is, the files printed, exit code 4: resolving it is a decision.
+  `--uat` lists the same commits and stops on them.
 - **Never forced.** When preprod is an ancestor of main, a fast-forward. Otherwise (the
   merges `/preprod` leaves behind), a merge commit whose tree is main's, made with
   `git commit-tree` on top of preprod, so the push is still a fast-forward and preprod's

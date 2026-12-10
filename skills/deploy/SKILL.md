@@ -56,12 +56,13 @@ Delete `.claude/plan.md` first: a stale plan would be read as the current one by
 
 ```bash
 deploy --remove-worktree                 # push HEAD to main, follow the deployment, remove the worktree
-deploy --preprod --remove-worktree       # and realign preprod on main, if it holds nothing else
+deploy --preprod --remove-worktree       # and realign preprod on main, or merge main into its UAT
 ```
 
 - **`--preprod`** whenever the project has a `preprod` branch: the next UAT then starts from
-  production. The script leaves preprod alone when it holds commits `main` lacks, lists them
-  and exits 4: report them, someone may be testing them. Never align by force.
+  production. When preprod holds commits `main` lacks, the script merges `main` in beside
+  them and lists them; a conflict on a file they touch leaves preprod alone and exits 4:
+  report the files, someone may be testing them. Never align by force.
 - **`--remove-worktree`** always: from the main checkout it does nothing. The worktree goes only
   if clean and in `origin/main`, with its branch, local and on `origin`; the session continues
   from the main checkout. A remote branch that carries a commit `main` lacks is kept and the

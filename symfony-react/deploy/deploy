@@ -4,7 +4,7 @@
 # any of its worktrees, on the branch to deploy, once the user has given the go.
 #
 #   deploy                     push HEAD to main, follow the production deployment
-#   deploy --preprod           then bring preprod back in line with main, if it holds nothing else
+#   deploy --preprod           then bring preprod back in line with main, or merge main into it beside its UAT
 #   deploy --remove-worktree   then remove this worktree and its branch, local and remote, if clean and merged
 #   deploy --app <alias|id>    the CleverCloud application to follow, instead of the prod alias
 #   deploy --timeout <s>       how long to wait for the verdict (default 1800)
@@ -398,8 +398,28 @@ SYNC=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../sync-main-checkout/sync-
 
 # --- preprod brought back in line with main -----------------------------------------------
 
+# <tree> with main's version of each file listed in <files>, one per line (removed where main
+# has none), through a throwaway index: neither the worktree nor its index moves.
+main_side() {
+    local index f entry tree
+    index=$(mktemp -u)
+    GIT_INDEX_FILE=$index git read-tree "$1" || return 1
+    while IFS= read -r f; do
+        entry=$(git ls-tree "$SHA" -- "$f")
+        if [ -n "$entry" ]; then
+            read -r mode _ blob _ <<< "$entry"
+            GIT_INDEX_FILE=$index git update-index --add --cacheinfo "$mode,$blob,$f" || return 1
+        else
+            GIT_INDEX_FILE=$index git update-index --force-remove -- "$f" || return 1
+        fi
+    done <<< "$2"
+    tree=$(GIT_INDEX_FILE=$index git write-tree) || return 1
+    rm -f "$index"
+    echo "$tree"
+}
+
 align_preprod() {
-    local unique merge preprod_id c
+    local unique merge preprod_id c tree out clean conflicts touched blocking
     git rev-parse --verify --quiet origin/preprod > /dev/null || { say "Pas de branche preprod sur origin : rien à aligner."; return 0; }
     if [ "$(git rev-parse origin/preprod)" = "$SHA" ]; then
         say "preprod est déjà en $SHORT."
@@ -409,12 +429,40 @@ align_preprod() {
     # the commits they bring.
     unique=$(absent_from "$SHA" "$SHA..origin/preprod")
     if [ -n "$unique" ]; then
-        say "preprod porte des commits que main n'a pas, laissée telle quelle :" >&2
-        for c in $unique; do git log -1 --format='  %h %an, %ar : %s' "$c" >&2; done
-        say "Les déployer ou les abandonner est une décision : à remonter, jamais forcé." >&2
-        return 4
-    fi
-    if git merge-base --is-ancestor origin/preprod "$SHA"; then
+        # Someone may be testing these: they stay, and main is merged in beside them.
+        # Left out, preprod kept the UAT copy of every change finished on main after its
+        # UAT, and the next branch cut from main conflicted with it on code already in
+        # production (seen December 2026).
+        say "preprod porte des commits que main n'a pas, gardés :"
+        for c in $unique; do git log -1 --format='  %h %an, %ar : %s' "$c"; done
+        if git merge-base --is-ancestor "$SHA" origin/preprod; then
+            say "preprod porte déjà $SHORT : rien à fusionner."
+            return 0
+        fi
+        out=$(git merge-tree --write-tree --name-only origin/preprod "$SHA")
+        clean=$?
+        tree=${out%%$'\n'*}
+        if [ "$clean" -ne 0 ]; then
+            conflicts=$(printf '%s\n' "$out" | sed -n '2,/^$/p' | sed '/^$/d' | sort -u)
+            # A conflict on a file no UAT commit touches sets main against preprod's copy
+            # of a change since finished on main, under other hashes: main's version is the
+            # one in production. A file the UAT touches is someone's decision.
+            # shellcheck disable=SC2086 # one hash per word
+            touched=$(for c in $unique; do git diff-tree --no-commit-id --name-only -r "$c"; done | sort -u)
+            blocking=$(comm -12 <(printf '%s\n' "$conflicts") <(printf '%s\n' "$touched"))
+            if [ -n "$blocking" ]; then
+                say "main ne se fusionne pas dans preprod sans conflit sur ce que la recette touche, laissée telle quelle :" >&2
+                printf '%s\n' "$blocking" | sed 's/^/  /' >&2
+                say "Résoudre le conflit est une décision : à remonter, jamais forcé." >&2
+                return 4
+            fi
+            tree=$(main_side "$tree" "$conflicts") || return 4
+            say "Conflits hors de la recette, version de main gardée :"
+            printf '%s\n' "$conflicts" | sed 's/^/  /'
+        fi
+        merge=$(git commit-tree "$tree" -p origin/preprod -p "$SHA" \
+            -m "Merge main into preprod: preprod reçoit $SHORT à côté de sa recette") || return 4
+    elif git merge-base --is-ancestor origin/preprod "$SHA"; then
         merge=$SHA
     else
         # preprod holds only merges and commits main already has: a merge commit whose
@@ -423,7 +471,11 @@ align_preprod() {
             -m "Merge main into preprod: preprod suit main après le déploiement de $SHORT") || return 4
     fi
     git push --quiet origin "$merge:refs/heads/preprod" || { say "git push origin …:preprod a échoué (jamais forcé)." >&2; return 4; }
-    say "preprod alignée sur main ($(git rev-parse --short "$merge"))."
+    if [ -n "$unique" ]; then
+        say "main fusionnée dans preprod, sa recette gardée ($(git rev-parse --short "$merge"))."
+    else
+        say "preprod alignée sur main ($(git rev-parse --short "$merge"))."
+    fi
     preprod_id=$(app_for preprod prefix)
     if [ -n "$preprod_id" ]; then
         follow "$preprod_id" "$merge" "$((($(date +%s) - 120) * 1000))" preprod || return 4

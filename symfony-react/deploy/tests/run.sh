@@ -265,11 +265,50 @@ echo OK > "$FAKE/state-app_prod"
 git clone -q -b preprod "$FAKE/origin.git" "$FAKE/pp" 2> /dev/null
 (cd "$FAKE/pp" && echo test > recette.txt && git add recette.txt && git commit -qm "recette en cours" && git push -q origin preprod 2> /dev/null)
 old_preprod=$(git -C "$FAKE/origin.git" rev-parse preprod)
+echo OK > "$FAKE/state-app_preprod"
 out=$("$DEPLOY" --preprod --timeout 10 2>&1); code=$?
-check 'preprod porte un commit unique : déployé mais code 4' $code 4
-contains '  le commit est nommé' "$out" 'recette en cours'
+check 'preprod porte un commit unique : main fusionnée à côté, code 0' $code 0
+contains '  le commit gardé est nommé' "$out" 'recette en cours'
+git -C "$FAKE/origin.git" merge-base --is-ancestor "$old_preprod" preprod
+check '  sans forcer : la recette reste dans preprod' $? 0
+git -C "$FAKE/origin.git" merge-base --is-ancestor main preprod
+check '  preprod porte main' $? 0
+check '  main est bien déployée' "$(origin_main)" "$(git rev-parse HEAD)"
+check "  l'application preprod est suivie" "$(grep -c app_preprod "$FAKE/calls")" 1
+
+# main conflicts with what preprod tests: preprod is left as it is, the files named.
+fresh
+echo OK > "$FAKE/state-app_prod"
+git clone -q -b preprod "$FAKE/origin.git" "$FAKE/pp" 2> /dev/null
+(cd "$FAKE/pp" && echo recette > change.txt && git add change.txt && git commit -qm "recette en conflit" && git push -q origin preprod 2> /dev/null)
+old_preprod=$(git -C "$FAKE/origin.git" rev-parse preprod)
+out=$("$DEPLOY" --preprod --timeout 10 2>&1); code=$?
+check 'main en conflit avec la recette de preprod : déployé mais code 4' $code 4
+contains '  le fichier en conflit est nommé' "$out" '  change.txt'
 check '  preprod est intacte' "$(git -C "$FAKE/origin.git" rev-parse preprod)" "$old_preprod"
 check '  main est bien déployée' "$(origin_main)" "$(git rev-parse HEAD)"
+
+# Seen December 2026: a branch in UAT, rebased (other hashes) and finished on main
+# by one more commit, while preprod tests something else. The next branch cut from main then merges
+# into preprod without conflicting with the UAT copy of the finished change.
+fresh
+echo OK > "$FAKE/state-app_prod"
+echo OK > "$FAKE/state-app_preprod"
+git clone -q -b preprod "$FAKE/origin.git" "$FAKE/pp" 2> /dev/null
+(cd "$FAKE/pp" && echo test > recette.txt && git add recette.txt && git commit -qm "recette d'un autre" && git push -q origin preprod 2> /dev/null)
+git push -q origin feature 2> /dev/null
+(cd "$FAKE/pp" && git fetch -q origin feature && git merge -q --no-ff -m "Merge feature into preprod" FETCH_HEAD && git push -q origin preprod 2> /dev/null)
+git clone -q "$FAKE/origin.git" "$FAKE/other" 2> /dev/null
+(cd "$FAKE/other" && echo autre > autre.txt && git add autre.txt && git commit -qm autre && git push -q origin main 2> /dev/null)
+git fetch -q origin && git rebase -q origin/main
+echo "change, fini" > change.txt && git commit -qam "fin de la fonctionnalité"
+"$DEPLOY" --preprod --timeout 10 > /dev/null 2>&1
+check 'fonctionnalité finie sur main après sa recette, preprod reçoit main, code 0' $? 0
+rm -f "$FAKE"/date-*
+git fetch -q origin && git checkout -qb suivante origin/main && echo suivante > suivante.txt && git add suivante.txt && git commit -qm suivante
+out=$("$DEPLOY" --uat --alongside --timeout 10 2>&1); code=$?
+check '  la branche suivante part en recette sans conflit, code 0' $code 0
+check '  preprod a la version finale' "$(git -C "$FAKE/origin.git" show preprod:change.txt)" "change, fini"
 
 # A branch in UAT, then rebased before its deploy: preprod holds the same patch under two
 # hashes, the one of the UAT and main's, which preprod also holds once aligned.
