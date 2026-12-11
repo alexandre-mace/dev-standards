@@ -1127,6 +1127,8 @@ The Sentry Monolog handler is configured at the `ERROR` level (see `config/packa
 
 The `fingers_crossed` handler that mails a CRITICAL excludes the `mailer` channel (`channels: [ "!mailer" ]`): once triggered it passes everything through, so the SMTP transport's DEBUG shutdown lines, logged right after the alert is sent, went out in a second mail with no error in it.
 
+The alert chain is `fingers_crossed` > `deduplication` > `whatfailuregroup` > `symfony_mailer`: an alert the SMTP refuses otherwise escapes `Logger::reset()`, which a Messenger worker calls after each message, and stops the worker (an SMTP outage, 10/12/2026). The `whatfailuregroup` sits right above the mailer, never at the top: it does not catch in `reset()`, only in `handleBatch()` and `close()`.
+
 ### A secret in a query string ends up in the logs
 
 HttpClient logs every call at INFO with the full URL, query string included
