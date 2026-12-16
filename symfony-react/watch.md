@@ -12,7 +12,7 @@ with no date to go stale; this file keeps the why and the when.
 - a floor that moves gets its advisories here, and the guideline its new number;
 - a decision checked again gets its new date.
 
-**Last watch: 6 December 2026.**
+**Last watch: 16 December 2026.**
 
 ## Security floors: the advisories behind them
 
@@ -29,6 +29,7 @@ with no date to go stale; this file keeps the why and the when.
 | | 21 advisories of 4 November 2026 (8.1.11), six high: `DataUriNormalizer` reading any server file (CVE-2026-121623), the Serializer building `UploadedFile` from request data (CVE-2026-118515), a YAML exponential parse (CVE-2026-123792), a Filesystem `Path` escaping its base through `://` (GHSA-6prc-h956-hxjq), a `ScopingHttpClient` credential leak (CVE-2026-121971), X509 DN parsing (CVE-2026-118513) | the mediums include a HEAD request bypassing method-restricted `access_control` (GHSA-jrf8-gvm4-7cgh) and dotted keys bypassing `#[Ignore]` in `ObjectNormalizer` (GHSA-hqp2-7rr8-hf26) |
 | | GHSA-7rpj-w9pf-39rr, CVE-2026-109449 (8.1.9, 14 October 2026) | a deeply nested expression crashes the process, and `#[Assert\ExpressionSyntax]` hands that parser to user input; the first fix, in 8.1.6, was incomplete |
 | | 8.1.6, 8.1.7 | a Yaml inline lexer recursion reachable through `#[MapRequestPayload]` when the Yaml component is installed, and a ReDoS on `Cache-Control` |
+| EasyAdmin ≥ 5.11.2 | 22 advisories of 15 December 2026 (GHSA-cvr9-v475-4f6g and following, listed in the v5.11.2 release notes), medium and low, no backport to 5.10 | an upload stored with a `.php` extension when the file name pattern ends in `[name]`, custom actions running on entities `setEntityPermission()` denies, removed custom actions losing their `setPermission()` and `disable()`, disabled new and edit forms saved without the CSRF check, `FileField` storing HTML files or overwriting files through backslashes, search, sort and autocomplete still reaching restricted fields |
 | EasyAdmin ≥ 5.10.4 | nine advisories of 25 November 2026 (GHSA-v773-mfpm-hqgq, GHSA-x7m7-8grf-r6m2, GHSA-rrpv-c5fp-ppxr, GHSA-f7rw-7wx5-3c54, GHSA-4jgw-cjw7-8j52 and four more), medium and low | `setPermission()` on form tabs, columns and fieldsets only hiding their heading, search, sort and autocomplete using fields and pages the user cannot access, the `routeParams` of `routeName` URLs passed as controller arguments, Flysystem file fields looking up files outside the upload directory |
 | EasyAdmin ≥ 5.10.2 | twelve advisories of 17 November 2026 (GHSA-4374-hggj-v34v and following, listed in the v5.10.2 release notes) | CRUD routes ignoring the dashboard's `routeOptions` and bypassing `access_control`, stored XSS from an SVG in `ImageField`, an upload stored outside its directory |
 | EasyAdmin ≥ 5.5.1 | GHSA-g2fm-8hr4-j82h (August 2026, CVSS 8.1) | the `routeName` of custom actions substituted after the firewall was evaluated, bypassing URL-pattern `access_control` |
@@ -45,7 +46,8 @@ with no date to go stale; this file keeps the why and the when.
 ## Decisions re-validated
 
 - **No API Platform**: re-validated in October 2026, still true with API Platform 5.0, a
-  cleanup major that changes nothing in the reasoning.
+  cleanup major that changes nothing in the reasoning; again on 16 December 2026, with 5.1
+  in beta.
 - **PHP-FPM, not FrankenPHP**: benchmarks checked in August 2026. October 2026 confirmed
   the price: seventeen FrankenPHP advisories in one month, most of them in worker mode;
   November added seventeen more on a single day. Re-validated on 29 November 2026: no
@@ -53,9 +55,10 @@ with no date to go stale; this file keeps the why and the when.
   under the CLI SAPI (CVE-2026-134792, CVE-2026-133762). Clever ships FrankenPHP 1.14
   since 26 November. Re-validated on 6 December 2026: three more advisories on 3 December
   (two high, one in worker mode only), and Clever does not ship the fixed 1.14.1 yet.
-  Re-assess at every watch.
+  Re-validated on 16 December 2026: no FrankenPHP advisory since, and Clever, with no
+  images update since 1 December, still ships the unpatched 1.14.0. Re-assess at every watch.
 - **No Rector, no Mago**: decided on 30 October 2026, Mago at 1.59. Re-validated on
-  6 December 2026 at Mago 1.65: its analyzer extensions (MANA 2.3) still cover no Symfony
+  16 December 2026 at Mago 1.66.3: its analyzer extensions (MANA 2.4) still cover no Symfony
   container and no Doctrine mapping.
 
 ## Dates and issues to follow
@@ -67,16 +70,18 @@ with no date to go stale; this file keeps the why and the when.
   release to package on 3 December (APCu 5.1.28 dates from December 2025, phpredis is at
   6.4.0RC2, Xdebug at 3.6.0alpha1). PHPStan 2.4 and ParaTest 7.31
   already support it. The trigger: a PHP-CS-Fixer release
-  supporting 8.6 syntax (#9944 adds the tokenizer support, still open on 6 December;
-  #9954, its CI on 8.6, was merged that day, and 3.95.33 shipped on 3 December without either). Clever is not the laggard: on 30 November, Scalingo
+  supporting 8.6 syntax. #9944, the tokenizer support, was merged on 10 December, and #9954,
+  its CI on 8.6, on 6 December; on 16 December no release carries them (3.95.33, of
+  3 December, is the latest) and master still declares `'8.5'`. phpredis reached 6.4.0RC3 on
+  7 December, Xdebug is still at 3.6.0alpha1; Eris 1.4 supports 8.6. Clever is not the laggard: on 30 November, Scalingo
   had 8.6 since 20 November and Upsun since 25 November, Heroku and Laravel Cloud not
   yet.
 - **psalm/plugin-symfony 5.16** validates the container against an XSD older than
   Symfony 8.2, which does not know `lazy_proxy` nor `env_closure`, and Psalm crashes
-  (6 December 2026). Until a release fixes it, the script that runs Psalm hands it a copy
+  (6 December 2026; 5.18.0, of 15 December, still does: #480 and #481 are open). Until a release fixes it, the script that runs Psalm hands it a copy
   of the container with those types rewritten to `service` and `string`.
 - **sentry-symfony 6.0** is in beta (6.0.0-beta2, 19 November 2026, still the latest on
-  3 December).
+  16 December).
 - **Node 26** became the stack's major on 3 December 2026: Node 22 ends on 30 April 2027,
   26 is the active LTS since 28 October and Clever's default Node (26.13.1). Node ships no
   corepack since 25, so the hook installs it from npm (`corepack` 0.36 supports 26), into
@@ -85,11 +90,13 @@ with no date to go stale; this file keeps the why and the when.
   environment breaks every `FormData` carrying a file: Vitest turns jsdom's files into Node
   `Blob`s, which undici wraps with the global `File`, jsdom's, so the upload fails
   (`RequestContentLengthMismatchError`) and msw's `request.formData()` throws. Not fixed in
-  Vitest 5.1.2, 5.2.0-beta.1 nor `main` on 7 December: vitest-dev/vitest#11587 (sending)
+  Vitest 5.1.2 nor 5.2.0-beta.3 on 16 December: vitest-dev/vitest#11587 (sending)
   and #9135 (reading) are open, the fix in #11300 was closed unmerged. Until a release
   fixes both, the jsdom setup carries the shim of reactony §9; remove it the day one does.
   Since 1 December, Clever's `CC_NODE_VERSION` takes precedence over
-  `engines.node`.
+  `engines.node`. Node 26.15.0 (9 December 2026) closes four high advisories, all in HTTP/2,
+  TLS and crypto; Clever still ships 26.13 on 16 December. No floor: Node only builds the
+  assets on this stack, and where it serves an app on Clever, Sōzu terminates TLS in front of it.
 
 - **The EasyAdmin theme overrides** (`easyadmin/easyadmin.css`, written against 5.11.2 on
   16 December 2026): at each watch, check every rule of the file against the EasyAdmin
@@ -106,7 +113,8 @@ with no date to go stale; this file keeps the why and the when.
 
 Symfony 8.2.0 shipped on 28 November 2026; its radar items became rules in
 `symfony-guidelines.md` (« Moving to 8.2 » in §14). The 8.3 branch, read on 3 December
-2026 (`UPGRADE-8.3.md`):
+2026 (`UPGRADE-8.3.md`), and again on 16 December, when what had been merged since touched
+nothing we write:
 
 - **`PdoSessionHandler` creates its time columns as `BIGINT`** on PostgreSQL: an `INT`
   column overflows on 19 January 2038, and saving a session whose expiry passes that date
@@ -120,5 +128,5 @@ Also worth watching, outside the core:
 
 - **Doctrine ORM 3.7** deprecates string sort directions in favour of the `SortDirection` enum, and `TypedExpression` in favour of `ExpressionWithReturnType`; it brings cursor-based pagination. It needs **EasyAdmin ≥ 5.6**, which silences the `SortDirection` deprecation. **DBAL 4.5** adds DateTime types stored in UTC and deprecates `SimpleArrayType` and `Column::getType()` (use `getTypeName()`).
 - **Doctrine ORM 3.8** (14 November 2026) makes the second-level cache require a marker package (`doctrine/orm-plugin-second-level-cache`), so Doctrine can count its users before deciding to move it out or drop it, and keeps the `INDEX BY` keys in `OffsetPaginator` results; **DBAL 4.6** deprecates the mutable date/time types, and schema introspection now maps to the immutable ones.
-- **Doctrine ORM 4**: still no alpha, only a `4.0.x-dev` branch (last commit on 29 November 2026) and a 4.0.0 milestone without a due date; the direction is confirmed (PHP 8.4 minimum, built entirely on native lazy objects).
-- **Twig 4.0.0-BETA1** (24 November 2026). The 3.x deprecations to clear before it include those of 3.29: macro calls without parentheses, duplicate macro definitions.
+- **Doctrine ORM 4**: still no alpha on 16 December 2026, only a `4.0.x-dev` branch and a 4.0.0 milestone without a due date; the direction is confirmed (PHP 8.4 minimum, built entirely on native lazy objects).
+- **Twig 4.0.0-BETA1** (24 November 2026), still the latest on 16 December; EasyAdmin allows Twig 4 since 5.11. The 3.x deprecations to clear before it include those of 3.29: macro calls without parentheses, duplicate macro definitions.

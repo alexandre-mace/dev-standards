@@ -2,7 +2,7 @@
 
 > One source of truth, no duplication, one pattern.
 >
-> **Last watch: 6 December 2026** (`/gap-sota`), start from this date on the next run. Reference versions verified: React 19.3.1, React Compiler 1.0 (native plugin-react 6.1 path, see §7), @vitejs/plugin-react 6.3 / Vite 8.4 (Rolldown; **≥ 8.3.7**, security), Symfony Reprise 1.5 (see §6), symfony/ux 3.8, TanStack Query 5.108, RHF 7.93 (v8 still in beta), Zod 4.6 (**≥ 4.6.6**, security), @hey-api/openapi-ts 0.99 (exact pin), Tailwind 4.3, shadcn (`Field` family; CLI 4.24, `cn` package), Vitest 5.1 (**≥ 5.0.5**, security, see §9), MSW 3.0 (see §9), Playwright 1.65, oxlint 1.96 (exact pin) with oxlint-tsgolint 7.0, Knip 6.53, TypeScript 7.0 (native, GA; 7.1 in RC since 4 December, see §8).
+> **Last watch: 16 December 2026** (`/gap-sota`), start from this date on the next run. Reference versions verified: React 19.3.1, React Compiler 1.0 (native plugin-react 6.1 path, see §7), @vitejs/plugin-react 6.3 / Vite 8.4 (Rolldown; **≥ 8.3.7**, security), Symfony Reprise 1.5 (see §6), symfony/ux 3.9 (**≥ 3.9.1**, security), TanStack Query 5.108, RHF 7.93 (v8 still in beta), Zod 4.6 (**≥ 4.6.6**, security), @hey-api/openapi-ts 0.99 (exact pin), Tailwind 4.3, shadcn (`Field` family; CLI 4.24, `cn` package), Vitest 5.1 (**≥ 5.0.5**, security, see §9), MSW 3.0 (see §9), Playwright 1.66, oxlint 1.98 (exact pin) with oxlint-tsgolint 7.0, Knip 6.56, TypeScript 7.0 (native, GA; 7.1 in RC since 4 December, see §8).
 
 **React itself is documented once**, in `react/react-guidelines.md`: React 19, the
 compiler, shadcn and Base UI, the test doctrine. This file carries the Symfony seam.
@@ -1228,7 +1228,7 @@ Full details in `symfony-guidelines.md` §13 (Playwright shares the backend's DB
 1. **One spec per user journey**, not per page. The granularity is "what a user is trying to do". So `checkout.spec.ts`, not `step-amount.spec.ts` + `step-identity.spec.ts`.
 2. **Semantic locators**: `page.getByRole('button', {name: /valider/i})` rather than `page.locator('.btn-submit')`. It survives Tailwind refactors.
 3. **shadcn forms**: `await page.getByLabel(/Nom/i).fill('Dupont')`. If the `Label` isn't wired, fall back to `getByPlaceholder` or `getByRole('textbox', {name: ...})`.
-4. **Inline a11y in every spec**: the `AxeBuilder` check shown in `symfony-guidelines.md` §13, plus structure with `await expect(page).toMatchAriaSnapshot()` (full-page aria snapshots since Playwright 1.61).
+4. **Inline a11y in every spec**: the `AxeBuilder` check shown in `symfony-guidelines.md` §13, plus structure with `await expect(page).toMatchAriaSnapshot()` (full-page aria snapshots since Playwright 1.61). Playwright 1.66 adds `[required]` to the snapshot of a required control: update the form snapshots in the same commit as the bump.
 
 ### What is NOT worth testing on the frontend
 

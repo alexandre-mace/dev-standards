@@ -2,7 +2,7 @@
 
 > Dashboards, internal tools, simulators, products.
 >
-> **Last watch: 6 December 2026** (`/gap-sota`), start from this date on the next run.
+> **Last watch: 16 December 2026** (`/gap-sota`), start from this date on the next run.
 
 | Tool | Version | Notes |
 |---|---|---|
@@ -10,14 +10,17 @@
 | TanStack Router | 1.171 | The framework's real core. Floor 1.170.34, the same URL hardening as Start |
 | TanStack Query | 5.108 | |
 | TanStack Form | 1.33 | |
-| Convex | 1.51 | Optional. The backend when the app needs one, bridged to Query by `@convex-dev/react-query`. Node 22 or later since 1.49. 1.46 puts `.optional()` on every validator, which changes type compatibility between Convex versions: one `convex` version across the workspace |
+| Convex | 1.51 | Optional. The backend when the app needs one, bridged to Query by `@convex-dev/react-query`. Node 22 or later since 1.49. 1.46 puts `.optional()` on every validator, which changes type compatibility between Convex versions: one `convex` version across the workspace. **Floor 1.48**: before it, the CLI's local and anonymous deployments let a website the developer visits run code on their machine (DNS rebinding, GHSA-qw8j-4xj7-6f28). **`convex-helpers` floor 0.1.132**: before it, stream and paginator cursors leave their index range (GHSA-g5c8-w9fp-h5vm) and ID-only calls bypass the default-deny row-level security (GHSA-wpxp-gqx6-4p5w) |
 | Clerk | `@clerk/tanstack-react-start` 1.7 | Optional. First-class support when the app has accounts. **Floor 1.7.12**, which requires `@clerk/backend` 3.28: below it, an instance that issues OIDC ID tokens accepts one as a session token (GHSA-wpqf-h9rq-rg73). 1.7 requires a `src/start.ts`, which switches off Start's default CSRF protection: see §3 bis. 1.6 drops keyless mode: without `VITE_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` the dev server throws, so a new project runs `npx clerk@latest init` first |
+| Better Auth | 1.7 | Only for data that must stay in France (§2). **Floor 1.7.7**: before it, an OAuth state could be replayed as a magic link to sign in as another user (GHSA-965c-763c-88jm, critical), and the OAuth proxy allowed the same (GHSA-r4xp-prcw-77qf) |
+| Drizzle ORM | 0.45 | Same exception. **Floor 0.45.2**: before it, SQL identifiers were not escaped properly (GHSA-gpj5-g38j-94v9) |
+| Nitro | 3 (RC) | Same exception, the `--deployment nitro` target. Still a release candidate: pin it exactly. Floor 3.0.260429-beta: an open redirect through protocol-relative URLs in wildcard route rules, and a `routeRules` proxy scope bypass |
 | Zod | 4.6 | **Floor 4.6.6**: before it, a large array against an array schema with no length limit runs the validating process out of memory (GHSA-mrhx-c7xc-m3w5, high); 4.5 already ran out of memory on some recursive schemas |
 | Vite | 8.4 | **Floor 8.3.7** (a remote code execution on a dev server exposed to the network, 10/11/2026, see `symfony-react/reactony.md` §6). With `@vitejs/plugin-react` 6.1+ for the native React Compiler path |
 | Tailwind | 4.3 | PostCSS, no `tailwind.config` |
 | Biome | 2.6 | Lint and format |
-| oxlint | 1.96 | The React Compiler rules only, which Biome does not port: `react/react-guidelines.md` §2 |
-| Vitest / Playwright | 5.1 / 1.65 | Vitest floor 5.0.5, and the migration notes, in `symfony-react/reactony.md` §9; 5.1.1 for Start's Vite plugin in the Vitest config (§5) |
+| oxlint | 1.98 | The React Compiler rules only, which Biome does not port: `react/react-guidelines.md` §2 |
+| Vitest / Playwright | 5.1 / 1.66 | Vitest floor 5.0.5, and the migration notes, in `symfony-react/reactony.md` §9; 5.1.1 for Start's Vite plugin in the Vitest config (§5) |
 | Hosting | Vercel | Build output is portable, it can move elsewhere unchanged |
 
 ## What this file covers
@@ -104,7 +107,7 @@ TypeScript strict, Biome for lint and format. Commit the generated route tree.
 - **Server state is not client state.** TanStack Query owns anything that comes from the server. Zustand is for genuinely global client state (a theme, a sidebar, a wizard in progress), never as a cache.
 - **Server functions instead of endpoints.** Write an API route only for a real external consumer.
 - **When the app needs a backend, it is Convex.** Schema, queries, mutations and actions live in TypeScript next to the app, which is what lets an agent work across the seam. Data migrations go through `@convex-dev/migrations`, never a hand-rolled `take(n)` loop. An app that stores nothing needs none of this.
-- **Data that must stay in France** (FEVE's internal tools, `atelier`) is the one exception: Clever Cloud in Paris, PostgreSQL through Drizzle, Better Auth for accounts, scaffolded with `--deployment nitro --add-ons better-auth,drizzle`.
+- **Data that must stay in France** is the one exception: Clever Cloud in Paris, PostgreSQL through Drizzle, Better Auth for accounts, scaffolded with `--deployment nitro --add-ons better-auth,drizzle`.
 - **Validate at the boundary, once**, with Zod. The inferred type flows from there.
 - **If there are accounts, guard them in a layout route**, never leaf by leaf. Clerk by default, Better Auth when self-hosting is required, never both.
 - **One library per job.** One form library, one validation library, one auth provider.

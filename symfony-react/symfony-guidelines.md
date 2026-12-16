@@ -1,6 +1,6 @@
 # Symfony Guidelines
 
-> **Last watch: 6 December 2026** (`/gap-sota`), start from this date on the next run; the dated material of the watch (the next-version radar, the advisories behind each security floor, when a decision was last re-validated) is in `watch.md`. Reference versions verified: PHP: the newest minor CleverCloud publishes (at this watch 8.5.13, Clever's default since October 2026; floor 8.5; **security ≥ 8.5.13**; 8.6 on Clever but held back, see « PHP 8.5 » below), Symfony 8.2.2 (**security ≥ 8.2.2**, or 8.1.15 on the 8.1 line; moving to 8.2: §14 « After a Symfony version bump »), Symfony UX 3.9 (**≥ 3.9.1**, security), Doctrine ORM 3.8 / doctrine-bundle 3.4 / DBAL 4.6 (**≥ 4.5.1**, see §8), PHPUnit 13.5 (≥ 13.4.4, security; ParaTest 7.31 requires `^13.5.1`: see §13), PHPStan 2.4 (Turbo), PHP-CS-Fixer 3.95 (`@Symfony` ruleset; `@PHP8x5Migration`, `@PHP85Migration` being its deprecated alias), Foundry 2.17 (**≥ 2.10.3**), dama 8.8 (PHPUnit 13 supported), Eris 1.3, EasyAdmin 5.10 (**≥ 5.10.4 required**, security; ≥ 5.6 with ORM 3.7), Twig 3.31 (**≥ 3.31.1**, security), sentry-symfony 5.17, nelmio/api-doc-bundle 5.14, zenstruck/messenger-monitor-bundle 0.8, PostgreSQL 19 (19.0 on CleverCloud, where 18.7 stays the default; floor 17), Symfony Reprise 1.5 (Vite integration, see reactony §6), VichUploader 3.0.
+> **Last watch: 16 December 2026** (`/gap-sota`), start from this date on the next run; the dated material of the watch (the next-version radar, the advisories behind each security floor, when a decision was last re-validated) is in `watch.md`. Reference versions verified: PHP: the newest minor CleverCloud publishes (at this watch 8.5.13, Clever's default since October 2026; floor 8.5; **security ≥ 8.5.13**; 8.6 on Clever but held back, see « PHP 8.5 » below), Symfony 8.2.2 (**security ≥ 8.2.2**, or 8.1.15 on the 8.1 line; moving to 8.2: §14 « After a Symfony version bump »), Symfony UX 3.9 (**≥ 3.9.1**, security), Doctrine ORM 3.8 / doctrine-bundle 3.4 / DBAL 4.6 (**≥ 4.5.1**, see §8), PHPUnit 13.5 (≥ 13.4.4, security; ParaTest 7.31 requires `^13.5.1`: see §13), PHPStan 2.4 (Turbo), PHP-CS-Fixer 3.95 (`@Symfony` ruleset; `@PHP8x5Migration`, `@PHP85Migration` being its deprecated alias), Foundry 2.17 (**≥ 2.10.3**), dama 8.8 (PHPUnit 13 supported), Eris 1.4, EasyAdmin 5.11 (**≥ 5.11.2 required**, security; ≥ 5.6 with ORM 3.7), Twig 3.31 (**≥ 3.31.1**, security), sentry-symfony 5.17, nelmio/api-doc-bundle 5.14, zenstruck/messenger-monitor-bundle 0.9, PostgreSQL 19 (19.0 on CleverCloud, where 18.7 stays the default; floor 17), Symfony Reprise 1.5 (Vite integration, see reactony §6), VichUploader 3.0.
 
 ## Routing: what to read for which task
 
@@ -318,7 +318,7 @@ comparisons gone false, which need an assertion on what the page displays.
 
 #### EasyAdmin version floor
 
-⚠️ **Security: EasyAdmin ≥ 5.10.4 required** (the advisories: `watch.md`): before 5.5.1 the `routeName` of custom actions was substituted **after** the firewall was evaluated, and before 5.10.2 CRUD routes ignored the dashboard's `routeOptions`, both allowing URL-pattern `access_control` rules to be bypassed. Before 5.10.4, a field hidden with `setPermission()` still fed the search, the sort and the autocomplete, and a form tab or fieldset under `setPermission()` only lost its heading. The `#[IsGranted]` attributes on the controllers stayed effective: our "security by attribute, not by URL pattern" rule was exactly the defence in depth that paid off here.
+⚠️ **Security: EasyAdmin ≥ 5.11.2 required** (the advisories: `watch.md`): before 5.5.1 the `routeName` of custom actions was substituted **after** the firewall was evaluated, and before 5.10.2 CRUD routes ignored the dashboard's `routeOptions`, both allowing URL-pattern `access_control` rules to be bypassed. Before 5.10.4, a field hidden with `setPermission()` still fed the search, the sort and the autocomplete, and a form tab or fieldset under `setPermission()` only lost its heading. Before 5.11.2, a custom action ran on an entity `setEntityPermission()` denies, a disabled new or edit form was saved without its CSRF check, and an upload could be stored with a `.php` extension. 5.11.2 is stricter in ways that change code: search, sort and filters only use the fields visible on `index`, and a `BooleanField` switch needs its field in the `edit` form (or `renderAsSwitch(false)`); read its `UPGRADE.md` before bumping. The `#[IsGranted]` attributes on the controllers stayed effective: our "security by attribute, not by URL pattern" rule was exactly the defence in depth that paid off here.
 
 #### Custom actions (EasyAdmin v5): never read `entityId` from the query
 
@@ -1573,7 +1573,7 @@ The standard stack, shared by every Symfony + React project. No "light" for some
 Reference versions, from the watch of 22 November 2026 (the header of this file and of
 `react/react-guidelines.md`): PHPUnit 13.5 (≥ 13.4.4), ParaTest ≥ 7.26 (7.31 published,
 which requires PHPUnit `^13.5.1`), dama/doctrine-test-bundle 8.8, Foundry 2.17 (≥ 2.10.3),
-Eris 1.3, Playwright 1.65, `@axe-core/playwright` 4.14, Vitest 5.1 (≥ 5.0.5), MSW 3.0. Testing Library, read on npm
+Eris 1.4, Playwright 1.66, `@axe-core/playwright` 4.14, Vitest 5.1 (≥ 5.0.5), MSW 3.0. Testing Library, read on npm
 the same day: `@testing-library/react` 16.3, `@testing-library/user-event` 14.6,
 `@testing-library/jest-dom` 8.0 (Vitest 5 only), `@testing-library/dom` 10.4.
 ### The pyramid
@@ -2974,7 +2974,9 @@ composer require zenstruck/messenger-monitor-bundle
 2. `zenstruck_messenger_monitor.storage.orm.entity_class: App\Entity\ProcessedMessage`, then
    a migration. Each bump of the bundle can change the table (0.7 turns `description` into
    `text`, 0.8 adds `message_id`, `correlation_id`, `causation_id` and `input`): read its
-   `UPGRADE.md`, and migrate before restarting the workers.
+   `UPGRADE.md`, and migrate before restarting the workers. 0.9 changes no table but serves
+   the dashboard's CSS and JS from the bundle, so `assets:install` (Flex's `auto-scripts`)
+   must run at deploy, and its layout no longer loads htmx.
 3. **Purge daily**, or the table grows with every message. The commands belong to the
    bundle, so they cannot carry `#[AsCronTask]` (§17): schedule them as `RunCommandMessage`
    in the app's schedule.
