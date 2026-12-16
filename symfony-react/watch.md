@@ -88,6 +88,12 @@ with no date to go stale; this file keeps the why and the when.
   Since 1 December, Clever's `CC_NODE_VERSION` takes precedence over
   `engines.node`.
 
+- **The EasyAdmin theme overrides** (`easyadmin/easyadmin.css`, written against 5.11.2 on
+  16 December 2026): at each watch, check every rule of the file against the EasyAdmin
+  releases since; one the bundle now covers leaves the file, and the projects drop it at their
+  next `/gap-code`. The list bounded to the screen waits on EasyCorp/EasyAdminBundle#7902,
+  whose fix, PR #7914, was open and judged broken in review that day.
+
 - **Clever's shared PostgreSQL cluster** (the free `dev` plan, Paris) was still on 18.6 on
   6 December 2026, below the 18.7 floor, and the API offers it in major 18 only, while
   dedicated plans reach 19. Decided that day: a preprod takes a dedicated plan

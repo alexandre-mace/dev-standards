@@ -1,0 +1,106 @@
+/*
+ * EasyAdmin 5.10 : les titres de section du menu latéral, gris 400 sur gris 50,
+ * passent sous le contraste AA (règle axe color-contrast, admin-smoke.spec.ts).
+ * L'entrée active, qui y passait aussi en 5.6, prend depuis la 5.9 la couleur
+ * primaire presque noire et n'a plus besoin de rien. Feuille hors couche,
+ * chargée après celles du bundle : sa variable l'emporte. Le thème sombre garde
+ * la sienne.
+ */
+:root {
+  --sidebar-menu-header-color: var(--gray-600);
+}
+
+/*
+ * EasyAdmin 5.10 estompe un TomSelect désactivé à l'opacité 0,5, que la 5.6 ne
+ * lui donnait pas : le statut d'une souscription, en lecture seule à l'édition,
+ * sortait en #858585 sur blanc (3,7:1, règle axe color-contrast,
+ * admin-smoke.spec.ts). À 0,65, le gris 950 donne #606060 (6,3:1) et le champ
+ * reste visiblement grisé. Les autres champs désactivés gardent 0,5 : axe ne
+ * juge pas un contrôle natif désactivé, mais il juge le texte que pose TomSelect.
+ */
+.ts-wrapper.disabled {
+  --form-control-disabled-opacity: 0.65;
+}
+
+/*
+ * Les liens d'une cellule de liste (association, fichier, compteur) font 17 px de
+ * haut, posés sur une ligne entière cliquable (role="link") : la règle axe
+ * target-size (WCAG 2.5.8, admin-smoke.spec.ts) veut une cible de 24 px. Le
+ * thème ne dessine pas d'anneau sur un lien : il en reçoit un au clavier.
+ */
+.datagrid tbody td:not(.actions) a:not(.btn) {
+  display: inline-block;
+  min-height: 24px;
+  line-height: 24px;
+}
+.datagrid tbody td:not(.actions) a:not(.btn):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/*
+ * Le tableau d'une liste tient dans l'écran, colonnes d'actions et d'en-tête
+ * collées. Sous 768 px, le thème empile les cellules en blocs et rien de ceci
+ * n'a plus d'objet.
+ *
+ * - Le bloc qui défile (.datagrid-scroll) est borné à la hauteur de l'écran,
+ *   moins le haut de la page et la pagination : sa barre de défilement
+ *   horizontale, qu'EasyAdmin laisse en bas de la liste, se voit dès l'arrivée
+ *   (EasyCorp/EasyAdminBundle#7902). À retirer quand la PR #7914, ou un autre
+ *   correctif de #7902, sera livrée.
+ * - L'en-tête des colonnes reste en haut pendant que les lignes défilent.
+ * - Le menu « … » des actions reste au bord droit : sur une table à beaucoup de
+ *   colonnes, il fallait sinon tout faire défiler pour l'atteindre. EasyAdmin
+ *   n'a pas d'option pour ça (5.11).
+ *
+ * Les cellules collées prennent un fond opaque pour cacher ce qui défile
+ * dessous. Chacune est son propre contexte d'empilement, d'où l'ordre : cellule
+ * d'actions (1), en-tête (2), case d'en-tête des actions, collée sur les deux
+ * axes (3), cellule dont le menu est ouvert (4), sans quoi les cellules peintes
+ * après elle recouvriraient le menu.
+ */
+@media (min-width: 768px) {
+  .datagrid-scroll {
+    max-block-size: max(20rem, calc(100dvh - 14rem));
+    overflow: auto;
+  }
+  .datagrid thead th,
+  .datagrid tbody td.actions {
+    position: sticky;
+    background: var(--content-bg);
+  }
+  .datagrid thead th {
+    inset-block-start: 0;
+    z-index: 2;
+  }
+  .datagrid tbody td.actions {
+    inset-inline-end: 0;
+    z-index: 1;
+    box-shadow:
+      inset 1px 0 0 var(--table-cell-border-color),
+      inset 0 1px 0 var(--table-cell-border-color);
+  }
+  .datagrid:has(td.actions) thead th:last-child {
+    inset-inline-end: 0;
+    z-index: 3;
+    box-shadow:
+      inset 1px 0 0 var(--table-cell-border-color),
+      inset 0 1px 0 var(--table-cell-border-color),
+      inset 0 -1px 0 var(--table-cell-border-color);
+  }
+  .datagrid tbody td.actions:has(.dropdown-menu.show) {
+    z-index: 4;
+  }
+  .datagrid thead + tbody tr:first-child td.actions {
+    box-shadow: inset 1px 0 0 var(--table-cell-border-color);
+  }
+  .datagrid tbody tr.selected-row td.actions {
+    background: var(--table-selected-cell-bg);
+  }
+}
+@media (min-width: 992px) {
+  .datagrid tbody tr:hover td.actions {
+    background: var(--table-hover-cell-bg);
+  }
+}

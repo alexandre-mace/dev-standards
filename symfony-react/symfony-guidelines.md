@@ -382,6 +382,22 @@ Three consequences worth knowing before choosing:
 The `^/admin` firewall still gates it and a test can assert a 200. Prefer it for a rich
 custom page, and keep the EA layout for what genuinely belongs inside the back office.
 
+#### The back-office stylesheet
+
+Every EasyAdmin dashboard loads [`easyadmin/easyadmin.css`](easyadmin/easyadmin.css), copied
+as is into `assets/admin/easyadmin.css`; a project without it, or with an older copy, has a gap.
+It fixes what the theme leaves wrong, each reason in the file:
+
+- the AA contrast of the sidebar section headers and of a disabled TomSelect;
+- a 24 px target for the links of a list cell;
+- a list bounded to the screen, its column headers and its row actions menu pinned, so the
+  horizontal scrollbar and the « … » menu are reachable without scrolling the whole table.
+
+It is a CSS-only Vite entry linked by `configureAssets()->addRepriseEntry()`, never
+`addCssFile()` on a file in `public/`: that URL never changes, and Cloudflare kept serving the
+previous version for four hours after a deploy. A rule EasyAdmin comes to ship leaves the file:
+`/gap-sota` checks each one against the new releases (`watch.md`).
+
 #### A React back-office page with its own API
 
 Expose its routes under `/admin/api/...`, not `/api/...`, so they stay inside the `admin`
