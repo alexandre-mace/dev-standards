@@ -843,6 +843,22 @@ One interactivity model:
   failed" case. Give the success page the same frame id so it renders in place instead of
   as a bare page.
 - **RSC / React Server Components: we don't do them, on purpose.** Symfony + Twig **is** the server layer already, and the React islands are the intentional client leaves. Bolting RSC on would impose a Node rendering server next to PHP (dual role, broken CleverCloud deployment, extra RSC vulnerability surface) for a problem PHP already solves. Re-open the question only if we dropped server-rendered HTML for a 100% JS frontend.
+- **Whole pages in React, rendered on the server: Inertia.** When a page must reach search
+  engines as full HTML *and* its layout comes from a React design system shared with another
+  site (a shadcn registry), it is an Inertia v3 page through `nytodev/inertia-bundle`, not an
+  island: `symfony/ux-react` has no server rendering, its controller only calls `createRoot`.
+  Measured on Datan's MP page in December 2026, uncached: Twig 15.7 ms, Inertia 18.6 ms,
+  `node` spawned per request 51.5 ms. Three settings the defaults get wrong:
+  - cacheable routes take `stateless: true`, since the bundle reads the flash messages from
+    the session and so turns every response `private`;
+  - `ssr_throw_on_error: true`, or a stopped SSR server falls back to an empty page that the
+    cache then keeps;
+  - the SSR server binds `127.0.0.1`, as it listens on every interface by default.
+
+  On Clever Cloud it runs as `CC_WORKER_COMMAND` on each PHP instance. The props are built in
+  a PHP class and typed by an `interface`, as an island's are; the API's generated types and
+  Zod do not change. An app behind a login, whose pages nobody searches for, stays on Twig
+  and islands.
 
 ---
 
