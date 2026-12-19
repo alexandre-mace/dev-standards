@@ -1,6 +1,6 @@
 # Symfony Guidelines
 
-> **Last watch: 16 December 2026** (`/gap-sota`), start from this date on the next run; the dated material of the watch (the next-version radar, the advisories behind each security floor, when a decision was last re-validated) is in `watch.md`. Reference versions verified: PHP: the newest minor CleverCloud publishes (at this watch 8.5.13, Clever's default since October 2026; floor 8.5; **security ≥ 8.5.13**; 8.6 on Clever but held back, see « PHP 8.5 » below), Symfony 8.2.2 (**security ≥ 8.2.2**, or 8.1.15 on the 8.1 line; moving to 8.2: §14 « After a Symfony version bump »), Symfony UX 3.9 (**≥ 3.9.1**, security), Doctrine ORM 3.8 / doctrine-bundle 3.4 / DBAL 4.6 (**≥ 4.5.1**, see §8), PHPUnit 13.5 (≥ 13.4.4, security; ParaTest 7.31 requires `^13.5.1`: see §13), PHPStan 2.4 (Turbo), PHP-CS-Fixer 3.95 (`@Symfony` ruleset; `@PHP8x5Migration`, `@PHP85Migration` being its deprecated alias), Foundry 2.17 (**≥ 2.10.3**), dama 8.8 (PHPUnit 13 supported), Eris 1.4, EasyAdmin 5.11 (**≥ 5.11.2 required**, security; ≥ 5.6 with ORM 3.7), Twig 3.31 (**≥ 3.31.1**, security), sentry-symfony 5.17, nelmio/api-doc-bundle 5.14, zenstruck/messenger-monitor-bundle 0.9, PostgreSQL 19 (19.0 on CleverCloud, where 18.7 stays the default; floor 17), Symfony Reprise 1.5 (Vite integration, see reactony §6), VichUploader 3.0.
+> **Last watch: 19 December 2026** (`/gap-sota`), start from this date on the next run; the dated material of the watch (the next-version radar, the advisories behind each security floor, when a decision was last re-validated) is in `watch.md`. Reference versions verified: PHP: the newest minor CleverCloud publishes (at this watch 8.5.14, Clever's default line since October 2026; floor 8.5; **security ≥ 8.5.14**; 8.6 on Clever but held back, see « PHP 8.5 » below), Symfony 8.2.2 (**security ≥ 8.2.2**, or 8.1.15 on the 8.1 line; moving to 8.2: §14 « After a Symfony version bump »), Symfony UX 3.9 (**≥ 3.9.1**, security), Doctrine ORM 3.8 / doctrine-bundle 3.4 / DBAL 4.6 (**≥ 4.5.1**, see §8), PHPUnit 13.5 (≥ 13.4.4, security; ParaTest 7.31 requires `^13.5.1`: see §13), PHPStan 2.4 (Turbo), PHP-CS-Fixer 3.95 (`@Symfony` ruleset; `@PHP8x5Migration`, `@PHP85Migration` being its deprecated alias), Foundry 2.17 (**≥ 2.10.3**), dama 8.8 (PHPUnit 13 supported), Eris 1.4, EasyAdmin 5.11 (**≥ 5.11.2 required**, security; ≥ 5.6 with ORM 3.7), Twig 3.31 (**≥ 3.31.1**, security), sentry-symfony 6.0 (moving from 5.x: « Logging & Sentry »), nelmio/api-doc-bundle 5.14, zenstruck/messenger-monitor-bundle 0.9, PostgreSQL 19 (19.0 on CleverCloud, where 18.7 stays the default; floor 17), Symfony Reprise 1.5 (Vite integration, see reactony §6), VichUploader 3.0.
 
 ## Routing: what to read for which task
 
@@ -34,7 +34,7 @@ Written down so it isn't re-litigated every session (in an AI-first codebase, th
 
 - **No API Platform.** The app is **hybrid** (an API plus many server-rendered Twig pages and EasyAdmin), the endpoints are *action-shaped* rather than CRUD-resource, and the OpenAPI→TS pipeline (the project's types target) already exists. API Platform would add a second paradigm plus state processors for any bespoke logic, so **more** concepts, not fewer. Our `#[MapRequestPayload]` + ObjectMapper + `#[Serialize]` controllers get about 80% of its concision without the cost.
 - **No RSC / React Server Components** (see `reactony.md`): Symfony + Twig **is** the server layer already; the React islands are the intentional client leaves. Bolting RSC on means running a Node rendering server next to PHP, for a role PHP already fills.
-- **PHP-FPM, not FrankenPHP (for now).** Checked against serious benchmarks: FrankenPHP's classic mode is at parity with FPM, and worker mode only buys back the bootstrap on a SQL-dominated app (1.2x to 1.5x in practice, not the 3x to 4x of hello-world benchmarks), at the price of a whole class of persistent-state bugs (memory leaks, stateful services) and higher RAM. At moderate traffic, FPM costs nothing measurable. The advisory record of worker mode is part of that price (`watch.md`). The upgrade path, the day a trigger appears (CPU spikes, a Mercure or realtime need, shrinking an instance): **classic** mode first (GA CleverCloud runtime; HTTP/3 + Early Hints, low risk; **floor 1.14.1**, which Clever does not publish yet and which needs PHP 8.6 there, the 1.13 line having no fix: the path stays closed until Clever ships it), then worker mode under conditions (sentry-symfony ≥ 5.12, an audit of stateful services and `ResetInterface`, `max_requests` around 1000, a RAM alert, the least critical platform first). Re-assess at every watch.
+- **PHP-FPM, not FrankenPHP (for now).** Checked against serious benchmarks: FrankenPHP's classic mode is at parity with FPM, and worker mode only buys back the bootstrap on a SQL-dominated app (1.2x to 1.5x in practice, not the 3x to 4x of hello-world benchmarks), at the price of a whole class of persistent-state bugs (memory leaks, stateful services) and higher RAM. At moderate traffic, FPM costs nothing measurable. The advisory record of worker mode is part of that price (`watch.md`). The upgrade path, the day a trigger appears (CPU spikes, a Mercure or realtime need, shrinking an instance): **classic** mode first (GA CleverCloud runtime; HTTP/3 + Early Hints, low risk; **floor 1.14.2**, which Clever ships only with PHP 8.6, its default FrankenPHP 1.13.6 having no fix: the path stays closed until 8.6 becomes the reference, « PHP 8.5 » below), then worker mode under conditions (sentry-symfony ≥ 5.12, an audit of stateful services and `ResetInterface`, `max_requests` around 1000, a RAM alert, the least critical platform first). Re-assess at every watch.
 - **No Rector.** `phpstan-deprecation-rules` already reports every deprecated symbol still called, and the agent fixes them one by one with the tests behind it; Rector would be a second configuration to maintain for a job done a few times a year. Re-assess at a major that rewrites many call sites (Doctrine ORM 4, Symfony 9).
 - **PHPStan and PHP-CS-Fixer, not Mago.** Mago (linter, formatter and analyzer in one Rust binary) documents no counterpart of `phpstan-symfony` and `phpstan-doctrine`, which read the container and the mappings, and adopting its formatter means reformatting the whole codebase. PHPStan Turbo already answers the speed argument. Re-assess at every watch.
 - **Locks stay in the `DoctrineDbalStore` table, not in PostgreSQL advisory locks**, which 8.2 can take on the app's connection: an advisory lock needs no TTL, but PostgreSQL drops it without a word when the session ends, which our worker listeners and CleverCloud's idle cutoff both cause.
@@ -133,7 +133,7 @@ The `composer.json` floor is `>= 8.5`, with `config.platform.php` pinned to `8.5
 
 **PHP 8.5 features to use**: the pipe operator (`$slug = $titre |> trim(...) |> strtolower(...)`), `clone($obj, ['prop' => $val])` for readonly withers, `#[\NoDiscard]` on methods whose return value must not be ignored, `array_first()`/`array_last()`. To avoid (deprecated in 8.5): non-canonical casts (`(integer)`, `(boolean)`, `(double)`) and `__sleep()`/`__wakeup()` (soft-deprecated in favour of `__serialize()`/`__unserialize()`).
 
-**Security floor: runtime ≥ 8.5.13**, which closes remote code executions on any PHP serving web requests, two of them in 8.5 only (the advisories behind this floor and the patches before it: `watch.md`). An instance whose `php -v` says less has not been redeployed since.
+**Security floor: runtime ≥ 8.5.14**, which closes a command injection through `escapeshellcmd()` and a SQL injection through `PDO::quote()` under some multibyte encodings, and, with the floors before it, remote code executions on any PHP serving web requests (the advisories behind this floor and the patches before it: `watch.md`). An instance whose `php -v` says less has not been redeployed since.
 
 **Symfony security floor: 8.2.2**, or 8.1.15 for a project still on 8.1: it closes, among others, a `#` in the query string that lets a client bypass `UriSigner` and poison `HttpCache` through the PSR-7 bridge (critical), a multipart request that points an uploaded file at any server file, remember-me cookies that log in the user of another provider with the same identifier, and a session ID kept from the client at login. **Symfony UX floor: 3.9.1** (2.36.5 on the 2.x line) for `ux-icons`, five XSS through icon markup, and `ux-turbo`, private Mercure updates exposed (the advisories behind these floors and the ones before them: `watch.md`).
 
@@ -1180,6 +1180,8 @@ already written to the logs is exposed and has to be rotated with whoever issued
 
 Version constraint: **sentry-symfony ≥ 5.12** starts the runtime context before the router and the firewall, which stops logs and breadcrumbs leaking between requests on persistent workers (FrankenPHP, RoadRunner). No effect under classic PHP-FPM, but the floor is free and prepares that mode.
 
+**Moving to sentry-symfony 6** (sentry/sentry 5): the hub is gone, so `Sentry\Monolog\Handler`, the `sentry` Monolog handler type and every `HubInterface` argument stop working. Inject `Sentry\SentryBundle\Sentry` and call `configureIsolationScope()` where the code called `configureScope()`, register the handlers below, and `rm -rf var/cache/prod` before the first `cache:clear`: a container compiled under 5.x looks for `HubAdapter` and does not boot. Then `lint:container --env=prod`, since the Sentry configuration lives in `when@prod` and a removed option fails only there.
+
 ### What an event carries
 
 Every project sends the same thing, so that a case is found the same way everywhere. What
@@ -1190,7 +1192,7 @@ an IP, a cookie, a body's values, a frame's variables, a query's parameters. A b
 frame carries the IBAN, the name, the birth date of a form, and no pattern recognises them.
 
 ```yaml
-# sentry.yaml, when@prod (data_collection: sentry-symfony ≥ 5.14)
+# sentry.yaml, when@prod (sentry-symfony 6)
 options:
     environment: '%env(SENTRY_ENVIRONMENT)%'          # else APP_ENV: preprod reads as prod
     release: '%env(SENTRY_ENVIRONMENT)%@%env(COMMIT_ID)%'
@@ -1202,12 +1204,15 @@ options:
         http_bodies: []
         stack_frame_variables: false
         database_query_data: false
+        queues: false
 services:
-    Sentry\Monolog\Handler:
+    Sentry\Monolog\ExceptionToSentryIssueHandler:  # a record with context['exception']: its trace and its context
+        arguments: { $level: !php/enum Monolog\Level::Error }
+    Sentry\Monolog\LogToSentryIssueHandler:        # every other record; it skips those carrying an exception
         arguments:
-            $hub: '@Sentry\State\HubInterface'
             $level: !php/enum Monolog\Level::Error
             $fillExtraContext: true                   # else the log context is dropped
+# monolog.yaml, when@prod: one `type: service` handler for each, never `type: sentry`
 ```
 
 - **The account by its id.** A `kernel.request` listener (`after: FirewallListeners::CLASSES`)
@@ -3062,6 +3067,15 @@ Two other reporters have to stay quiet for « once » to hold:
 
 A test sends a failing `RunCommandMessage` through the worker and counts the Sentry events:
 one.
+
+### A cron that stops running is seen by its check-in
+
+An exception reports a run that failed; nothing reports a run that never came (a worker
+down, a schedule lost in a deploy). `sentry.scheduler.enabled: true` (sentry-symfony ≥ 5.18)
+sends a check-in for every recurring message of the Scheduler, with its crontab or interval, so
+Sentry opens an issue on a missed run. A `SentryMonitorStamp` names a task's monitor when
+the generated slug says nothing, and `excluded_messages` lists what nobody would act on. A failed run also opens the monitor's own issue next to its exception's
+event: the exception carries the cause, the monitor the history of runs.
 
 ---
 
