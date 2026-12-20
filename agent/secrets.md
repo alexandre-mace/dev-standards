@@ -8,3 +8,7 @@ the whole line through. Seen three times in one day: an add-on's JSON read with
 `head -c`, a `MAILER_DSN` whose `sed` replaced nothing, and a connection URL. Each
 printed secret sits in the transcript and goes to the model, and it is rotated unless
 Alexandre decides otherwise.
+
+A `.env.local` holds only local values or keys dedicated to development, read-only where
+the service allows it. A production key lives in the host's variables, never there: a
+check that needs it goes through `/prod-sql`.
