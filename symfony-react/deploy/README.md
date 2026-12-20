@@ -73,7 +73,8 @@ before, Sentry after) are in that skill. The script only does what a script can 
   followed is the one whose alias starts with `preprod`, with the same verdict and relaunch.
   A branch behind `main` is not refused, a conflict is (exit 2, the files named). When preprod
   holds commits besides `main`, they are listed and nothing is merged (exit 4): someone else's
-  test may be in progress, and `--uat --alongside` merges once the user agreed.
+  test may be in progress, and `--uat --alongside` merges beside them, which `/preprod` runs
+  without asking and reports.
 - **The main checkout follows**: once production is OK, `sync-main-checkout --no-fetch`
   fast-forwards the `main` of the checkout the worktrees hang from, which the push never
   moves (`../sync-main-checkout/README.md`). It only informs: whatever it finds, the exit

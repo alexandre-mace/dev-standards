@@ -21,8 +21,9 @@ hand over the preview URL.
 - **The feature request is the go.** When `/ticket` (or the user) asked for the feature and
   `/review-diff` passed, merge without asking: the user does not want to be asked to approve
   UAT for work they requested. Ask first only when the branch is not the one the user asked
-  for, or when `deploy --uat` stops on « preprod porte aussi, absent de main » (exit 4,
-  nothing merged): name those commits, and run `deploy --uat --alongside` on the user's word.
+  for. When `deploy --uat` stops on « preprod porte aussi, absent de main » (exit 4,
+  nothing merged), run `deploy --uat --alongside` without asking, and name those commits
+  in the hand-over.
   Never work that list out by hand: `git log` and `git cherry` call absent a commit rebased
   onto main under another hash, already in production.
 - **Never delete the feature branch.** It stays for the UAT fixes and the eventual
