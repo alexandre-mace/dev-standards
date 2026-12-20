@@ -101,9 +101,11 @@ Cross each signal with the code as it stands now:
 | Real bug, few events, code path clearly wrong | **Fix**, commit referencing the issue id so Sentry auto-resolves on deploy |
 | Nothing seen for more than 14 days | **Bulk resolve**, same safety net |
 
-**Never auto-resolve without asking**, even though the OAuth scope allows it. And when
-fixing: `/quality`, push, wait for the deploy, then resolve. Resolving first loses the
-issue if the fix does not hold.
+**Resolve without asking** an issue the audit explained (fixed and deployed, upstream
+flake, nothing for 14 days), with a comment giving the reason: Sentry reopens it on
+regression. Ignoring, archiving or filtering hides the next events, and waits for the
+user's go. When fixing: `/quality`, push, wait for the deploy, then resolve. Resolving
+first loses the issue if the fix does not hold.
 
 ## Gotchas worth knowing
 
