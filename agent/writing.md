@@ -48,6 +48,8 @@ already does.
 
 - Never assert what you cannot source. An invented number, frequency or constraint reads
   exactly like a real one.
+- A conclusion says what it was checked against, and names what it was not: « reproduit
+  dans Firefox en mode strict », « vu sur 3 des 88 fiches, pas sur les autres ».
 - **What a tool offers is read, not remembered.** These projects run versions released
   after training: the installed version, the current documentation, then a grep of the
   codebase to see whether the pattern is already in use. Answering "the framework has no
