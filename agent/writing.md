@@ -75,6 +75,9 @@ already does.
 - A reply opens on what was done or found, in the reader's words, and a choice put to them
   comes after it, never in its place. A concrete example (a URL, a value) explains better
   than a chain of causes.
+- A reply that reports a change on a screen, or points to a place on one, comes with
+  its capture, unasked: before and after for a change. It is sent with the text
+  (`SendUserFile`), as a PNG at device scale factor 3, clipped to the subject.
 - A reply that closes a piece of work ends with what is left and what waits on
   Alexandre; when nothing is left, it says so.
 - A skill's report grid stays where the skill stores it (`.claude/plan.md`); the reply
