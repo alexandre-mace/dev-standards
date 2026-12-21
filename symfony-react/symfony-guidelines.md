@@ -1,6 +1,6 @@
 # Symfony Guidelines
 
-> **Last watch: 19 December 2026** (`/gap-sota`), start from this date on the next run; the dated material of the watch (the next-version radar, the advisories behind each security floor, when a decision was last re-validated) is in `watch.md`. Reference versions verified: PHP: the newest minor CleverCloud publishes (at this watch 8.5.14, Clever's default line since October 2026; floor 8.5; **security ≥ 8.5.14**; 8.6 on Clever but held back, see « PHP 8.5 » below), Symfony 8.2.2 (**security ≥ 8.2.2**, or 8.1.15 on the 8.1 line; moving to 8.2: §14 « After a Symfony version bump »), Symfony UX 3.9 (**≥ 3.9.1**, security), Doctrine ORM 3.8 / doctrine-bundle 3.4 / DBAL 4.6 (**≥ 4.5.1**, see §8), PHPUnit 13.5 (≥ 13.4.4, security; ParaTest 7.31 requires `^13.5.1`: see §13), PHPStan 2.4 (Turbo), PHP-CS-Fixer 3.95 (`@Symfony` ruleset; `@PHP8x5Migration`, `@PHP85Migration` being its deprecated alias), Foundry 2.17 (**≥ 2.10.3**), dama 8.8 (PHPUnit 13 supported), Eris 1.4, EasyAdmin 5.11 (**≥ 5.11.2 required**, security; ≥ 5.6 with ORM 3.7), Twig 3.31 (**≥ 3.31.1**, security), sentry-symfony 6.0 (moving from 5.x: « Logging & Sentry »), nelmio/api-doc-bundle 5.14, zenstruck/messenger-monitor-bundle 0.9, PostgreSQL 19 (19.0 on CleverCloud, where 18.7 stays the default; floor 17), Symfony Reprise 1.5 (Vite integration, see reactony §6), VichUploader 3.0.
+> **Last watch: 19 December 2026** (`/gap-sota`), start from this date on the next run; the dated material of the watch (the next-version radar, the advisories behind each security floor, when a decision was last re-validated) is in `watch.md`. Reference versions verified: PHP: the newest minor CleverCloud publishes (at this watch 8.5.14, Clever's default line since October 2026; floor 8.5; **security ≥ 8.5.14**; 8.6 on Clever but held back, see « PHP 8.5 » below), Symfony 8.2.2 (**security ≥ 8.2.2**, or 8.1.15 on the 8.1 line; moving to 8.2: §14 « After a Symfony version bump »), Symfony UX 3.9 (**≥ 3.9.1**, security), Doctrine ORM 3.8 / doctrine-bundle 3.4 / DBAL 4.6 (**≥ 4.5.1**, see §8), PHPUnit 13.5 (≥ 13.4.4, security; ParaTest 7.31 requires `^13.5.1`: see §13), PHPStan 2.4 (Turbo), PHP-CS-Fixer 3.95 (`@Symfony` ruleset; `@PHP8x5Migration`, `@PHP85Migration` being its deprecated alias), Foundry 2.17 (**≥ 2.10.3**), dama 8.8 (PHPUnit 13 supported), Eris 1.4, EasyAdmin 5.11 (**≥ 5.11.2 required**, security; ≥ 5.6 with ORM 3.7), Twig 3.32 (**≥ 3.32.1**, security), sentry-symfony 6.0 (moving from 5.x: « Logging & Sentry »), nelmio/api-doc-bundle 5.14, zenstruck/messenger-monitor-bundle 0.9, PostgreSQL 19 (19.0 on CleverCloud, where 18.7 stays the default; floor 17), Symfony Reprise 1.5 (Vite integration, see reactony §6), VichUploader 3.0.
 
 ## Routing: what to read for which task
 
@@ -1467,7 +1467,7 @@ class AppExtension
 }
 ```
 
-Version constraint: **Twig ≥ 3.31.1** is mandatory, a security floor (the advisories: `watch.md`). Twig 4 is in beta, don't get ahead of it.
+Version constraint: **Twig ≥ 3.32.1** is mandatory, a security floor (the advisories: `watch.md`). Twig 4 is in beta, don't get ahead of it.
 
 ### Icons: `symfony/ux-icons`, never an inline `<svg>`
 
