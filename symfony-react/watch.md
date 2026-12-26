@@ -12,7 +12,7 @@ with no date to go stale; this file keeps the why and the when.
 - a floor that moves gets its advisories here, and the guideline its new number;
 - a decision checked again gets its new date.
 
-**Last watch: 19 December 2026.**
+**Last watch: 26 December 2026.**
 
 ## Security floors: the advisories behind them
 
@@ -42,7 +42,8 @@ with no date to go stale; this file keeps the why and the when.
 | | three advisories of 6 October 2026 (8.3.3) | files outside `server.fs.allow`, the first bytes of any file through `?vite-wasm-instance`, cross-origin script execution through a custom middleware |
 | Zod ≥ 4.6.6 | GHSA-mrhx-c7xc-m3w5 (high) | `$ZodArray` accumulates one issue per failing element with no cap, so a large array against a schema without a length limit runs the process out of memory |
 | PostgreSQL 18.7 / 17.12 | 52 CVEs (upstream 12 November 2026, published by Clever on 13 November) | the reindexing after an in-place update and the `NOT NULL NO INHERIT` constraints that make a migration to 18 fail: the guideline names them (§8) |
-| FrankenPHP ≥ 1.14.2 (the upgrade path, §1) | 13 advisories of 17 December 2026, GHSA-629j-9g2w-m748 the only high one | a `root` built from request data accepting `..`, so PHP runs scripts outside the document root; in worker mode, the `SID` constant carrying the previous request's session ID (GHSA-6ch7-hcgm-ch56), a request body leaking (GHSA-hcv2-j2xv-j358), a rejected request re-running the previous one's post-handler (GHSA-75j9-f38w-7vc9); `try_files` and opaque request targets bypassing path rules. Clever ships 1.14.2 since 17 December, with PHP 8.6.1 only: its default FrankenPHP, 1.13.6 on PHP 8.5.13, has neither fix |
+| FrankenPHP ≥ 1.14.3 (the upgrade path, §1) | six advisories of 24 December 2026, three medium and three low, and a high one in the Mercure hub it bundles (GHSA-rfxm-m5vr-5j49) | one Mercure subscriber stalling publishing for the whole hub through a crafted URL Pattern; HTTP/3 early data reaching PHP with an unverified `REMOTE_ADDR` (GHSA-gvm3-m7rw-gpvq). Two are closed by the documentation only: PHP sources served from a FAT document root (GHSA-qvv6-x7vg-cj95), an embedded app kept from starting (GHSA-232x-8crf-5xq4). On 26 December Clever has announced no 1.14.3 |
+| | 13 advisories of 17 December 2026, GHSA-629j-9g2w-m748 the only high one | a `root` built from request data accepting `..`, so PHP runs scripts outside the document root; in worker mode, the `SID` constant carrying the previous request's session ID (GHSA-6ch7-hcgm-ch56), a request body leaking (GHSA-hcv2-j2xv-j358), a rejected request re-running the previous one's post-handler (GHSA-75j9-f38w-7vc9); `try_files` and opaque request targets bypassing path rules. Clever ships 1.14.2 since 17 December, with PHP 8.6.1 only: its default FrankenPHP, 1.13.6 on PHP 8.5.13, has neither fix |
 | | three advisories of 3 December 2026, two high: GHSA-2v8j-j26h-cpx5 (CVSS 7.0), GHSA-h69m-723r-5w86 (CVSS 7.4); GHSA-hg2f-3j3f-v3r3 (medium) | with the OPcache JIT, `getenv()` returns a freed string a request can refill, defeating a secret read through it; a `%00` in a placeholder `root` runs a non-PHP file such as an uploaded image; a `match` worker takes `PATH_INFO` after any `.php` segment, so `/x.php/admin` dodges a Caddy rule on `/admin*`. Every version up to 1.14.0 is affected and the 1.13 line gets no fix; on 6 December Clever offers 1.13.6 (PHP 8.5) and 1.14.0 (PHP 8.6), neither patched |
 | | 17 advisories of 5 November 2026, GHSA-j99q-3wr8-xj43 the only high one | `php_server` running non-PHP files as PHP, and sixteen medium or low issues |
 
@@ -50,7 +51,7 @@ with no date to go stale; this file keeps the why and the when.
 
 - **No API Platform**: re-validated in October 2026, still true with API Platform 5.0, a
   cleanup major that changes nothing in the reasoning; again on 16 December 2026, with 5.1
-  in beta.
+  in beta, and on 26 December, 5.1.0 being stable since the 19th.
 - **PHP-FPM, not FrankenPHP**: benchmarks checked in August 2026. October 2026 confirmed
   the price: seventeen FrankenPHP advisories in one month, most of them in worker mode;
   November added seventeen more on a single day. Re-validated on 29 November 2026: no
@@ -61,31 +62,38 @@ with no date to go stale; this file keeps the why and the when.
   Re-validated on 16 December 2026: no FrankenPHP advisory since, and Clever, with no
   images update since 1 December, still ships the unpatched 1.14.0. Re-validated on
   19 December 2026: thirteen more advisories on 17 December, three of them in worker mode
-  only, and the fixed 1.14.2 on Clever needs PHP 8.6, which is held back. Re-assess at every watch.
+  only, and the fixed 1.14.2 on Clever needs PHP 8.6, which is held back.
+  Re-validated on 26 December 2026: seven more advisories on 24 December, the high one in the
+  bundled Mercure hub, and Clever still at 1.14.2. Re-assess at every watch.
 - **No Rector, no Mago**: decided on 30 October 2026, Mago at 1.59. Re-validated on
   16 December 2026 at Mago 1.66.3: its analyzer extensions (MANA 2.4) still cover no Symfony
-  container and no Doctrine mapping.
+  container and no Doctrine mapping; nothing in the release notes up to 1.71.0
+  (26 December 2026) announces either.
 
 ## Dates and issues to follow
 
 - **PHP 8.6**: on Clever since 26 November 2026 (8.6.0, `CC_PHP_VERSION=8.6`; 8.5 stays
-  the default). Held back: PHP-CS-Fixer 3.95.32 declares `PHP_VERSION_SYNTAX_SUPPORTED =
-  '8.5'`, master too, and refuses 8.6 without `setUnsupportedPhpVersionAllowed(true)`;
-  Clever packages no APCu, Redis nor Xdebug for 8.6 yet, and upstream has no stable
-  release to package on 3 December (APCu 5.1.28 dates from December 2025, phpredis is at
-  6.4.0RC2, Xdebug at 3.6.0alpha1). PHPStan 2.4 and ParaTest 7.31
+  the default). Held back: PHP-CS-Fixer supports syntax up to 8.5, master
+  too (`Metadata::PHP_MAX_VERSION_SUPPORTED`), and refuses 8.6 without
+  `setUnsupportedPhpVersionAllowed(true)`. Upstream, APCu 5.2.0 (20 December) and phpredis
+  6.4.0 (22 December) are stable, Xdebug is still at 3.6.0alpha1; on 26 December Clever has
+  announced no package of them for 8.6. PHPStan 2.4, ParaTest 7.31 and Eris 1.4
   already support it. The trigger: a PHP-CS-Fixer release
   supporting 8.6 syntax. #9944, the tokenizer support, was merged on 10 December, and #9954,
-  its CI on 8.6, on 6 December; on 19 December no release carries them (3.95.33, of
-  3 December, is the latest), master still declares `'8.5'`, and #9999, « PHP 8.6 initial
-  compatibility », is open and labelled blocked. Clever moved 8.6 to 8.6.1 on 17 December. phpredis reached 6.4.0RC3 on
-  7 December, Xdebug is still at 3.6.0alpha1; Eris 1.4 supports 8.6. Clever is not the laggard: on 30 November, Scalingo
-  had 8.6 since 20 November and Upsun since 25 November, Heroku and Laravel Cloud not
-  yet.
-- **psalm/plugin-symfony 5.16** validates the container against an XSD older than
-  Symfony 8.2, which does not know `lazy_proxy` nor `env_closure`, and Psalm crashes
-  (6 December 2026; 5.18.0, of 15 December, still does: #480 and #481 are open on 19 December). Until a release fixes it, the script that runs Psalm hands it a copy
-  of the container with those types rewritten to `service` and `string`.
+  its CI on 8.6, on 6 December; on 26 December no release carries them (3.95.33, of
+  3 December, is the latest), and #9999, « PHP 8.6 initial compatibility », is open and
+  marked blocked. Clever moved 8.6 to 8.6.1 on 17 December, and is not the laggard: on
+  30 November, Scalingo had 8.6 since 20 November and Upsun since 25 November, Heroku and
+  Laravel Cloud not yet.
+- **psalm/plugin-symfony 5.20.0** (26 December 2026) reads the `lazy_proxy` and
+  `env_closure` arguments of a Symfony 8.2 container (#480), the crash worked around since
+  6 December. Checked that day on a real 8.2 container, not rewritten, with Psalm 7.54.0:
+  no crash, and the witness seen at all of its 15 sinks. `tagged_class_map` arguments are
+  not in it: #517, closed since, waits for the next release.
+- **pnpm 12** has been stable since 26 August 2026. On 26 December, 12.30.0 through corepack
+  0.37.0 installed a project of this stack from its frozen lockfile, on Node 22 and without
+  the lifecycle scripts. What is owed before the stack moves: a preprod build on Clever,
+  with Node 26 and the scripts.
 - **Node 26** became the stack's major on 3 December 2026: Node 22 ends on 30 April 2027,
   26 is the active LTS since 28 October and Clever's default Node (26.13.1). Node ships no
   corepack since 25, so the hook installs it from npm (`corepack` 0.36 supports 26), into
@@ -94,7 +102,7 @@ with no date to go stale; this file keeps the why and the when.
   environment breaks every `FormData` carrying a file: Vitest turns jsdom's files into Node
   `Blob`s, which undici wraps with the global `File`, jsdom's, so the upload fails
   (`RequestContentLengthMismatchError`) and msw's `request.formData()` throws. Not fixed in
-  Vitest 5.1.2 nor 5.2.0-beta.3 on 19 December: vitest-dev/vitest#11587 (sending)
+  Vitest 5.1.2 nor 5.2.0-beta.3 on 26 December: vitest-dev/vitest#11587 (sending)
   and #9135 (reading) are open, the fix in #11300 was closed unmerged. Until a release
   fixes both, the jsdom setup carries the shim of reactony §9; remove it the day one does.
   Since 1 December, Clever's `CC_NODE_VERSION` takes precedence over
@@ -109,8 +117,9 @@ with no date to go stale; this file keeps the why and the when.
   16 December 2026): at each watch, check every rule of the file against the EasyAdmin
   releases since; one the bundle now covers leaves the file, and the projects drop it at their
   next `/gap-code`. The list bounded to the screen waits on EasyCorp/EasyAdminBundle#7902,
-  whose fix, PR #7914, was open and judged broken in review that day. Re-checked on 19 December
-  2026: no EasyAdmin release since 5.11.2, and #7902 and #7914 have not moved.
+  whose fix, PR #7914, was open and judged broken in review that day. Re-checked on 26 December
+  2026 against the CSS sources of 5.12.0, not in a browser: no rule leaves the file, and #7902
+  and #7914 are still open.
 
 - **Clever's shared PostgreSQL cluster** (the free `dev` plan, Paris) was still on 18.6 on
   6 December 2026, below the 18.7 floor, and the API offers it in major 18 only, while
@@ -121,8 +130,9 @@ with no date to go stale; this file keeps the why and the when.
 
 Symfony 8.2.0 shipped on 28 November 2026; its radar items became rules in
 `symfony-guidelines.md` (« Moving to 8.2 » in §14). The 8.3 branch, read on 3 December
-2026 (`UPGRADE-8.3.md`), and again on 16 December, when what had been merged since touched
-nothing we write:
+2026 (`UPGRADE-8.3.md`), and again on 16 and 26 December, when what had been merged since touched
+nothing we write (the default options of HttpClient, `PUBLIC_ACCESS` rules, bundle
+constructors, the Redis transport):
 
 - **`PdoSessionHandler` creates its time columns as `BIGINT`** on PostgreSQL: an `INT`
   column overflows on 19 January 2038, and saving a session whose expiry passes that date
@@ -131,10 +141,12 @@ nothing we write:
   (`DoctrineDbalAdapter`, `PdoAdapter`) and Lock (`DoctrineDbalStore`, `PdoStore`) tables
   change the same way.
 - **`*` deprecated as a validation group name**, reserved for future use.
+- **`Cascade` also validates the objects behind an interface-typed property**, a Doctrine
+  `Collection` for example: a DTO or an entity that carries it validates more than before.
 
 Also worth watching, outside the core:
 
 - **Doctrine ORM 3.7** deprecates string sort directions in favour of the `SortDirection` enum, and `TypedExpression` in favour of `ExpressionWithReturnType`; it brings cursor-based pagination. It needs **EasyAdmin ≥ 5.6**, which silences the `SortDirection` deprecation. **DBAL 4.5** adds DateTime types stored in UTC and deprecates `SimpleArrayType` and `Column::getType()` (use `getTypeName()`).
 - **Doctrine ORM 3.8** (14 November 2026) makes the second-level cache require a marker package (`doctrine/orm-plugin-second-level-cache`), so Doctrine can count its users before deciding to move it out or drop it, and keeps the `INDEX BY` keys in `OffsetPaginator` results; **DBAL 4.6** deprecates the mutable date/time types, and schema introspection now maps to the immutable ones.
 - **Doctrine ORM 4**: still no alpha on 16 December 2026, only a `4.0.x-dev` branch and a 4.0.0 milestone without a due date; the direction is confirmed (PHP 8.4 minimum, built entirely on native lazy objects).
-- **Twig 4.0.0-BETA1** (24 November 2026), still the latest on 16 December; EasyAdmin allows Twig 4 since 5.11. The 3.x deprecations to clear before it include those of 3.29: macro calls without parentheses, duplicate macro definitions.
+- **Twig 4.0.0-BETA3** (21 December 2026); EasyAdmin allows Twig 4 since 5.11. The 3.x deprecations to clear before it include those of 3.29: macro calls without parentheses, duplicate macro definitions.

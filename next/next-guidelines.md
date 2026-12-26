@@ -1,6 +1,6 @@
 # Next Guidelines: static-first personal sites
 
-> **Last watch: 19 December 2026** (`/gap-sota`), start from this date on the next run.
+> **Last watch: 26 December 2026** (`/gap-sota`), start from this date on the next run.
 >
 > Radar: Cache Components becomes the default in Next 17, which has no version on npm yet (16.5.3 is the latest, 16.6 is in canary). Next 17 also removes webpack, early 2027 by the Next.js blog, and Next 16 stays in LTS until late 2028.
 
@@ -10,11 +10,11 @@
 | React | 19.3 | `<ViewTransition>` stable: `transitionTypes` on `<Link>` needs no flag any more. The server packages need 19.3.1 (remote code execution, GHSA-xqc2-xf4c-x3h3), which Next 16.4.1 brings |
 | `next/image` | 16 | Defaults: `qualities` down to `[75]`, cache TTL to 4 h, and a local src with a query string requires `images.localPatterns` |
 | TypeScript | 7.1 | The native Go port, published as `typescript`; `next build` type-checks with it since 16.3. A project still on 5.9 migrates through 6.0 first (see `symfony-react/reactony.md` §8) |
-| Tailwind | 4.3 | PostCSS, no `tailwind.config`. **Pin `tailwindcss` and `@tailwindcss/postcss` to exactly 4.3.3**: 4.3.4 (02/11/2026) injects Preflight into the CSS modules `next/font` generates for Geist, and the Turbopack build fails with « Selector "ul" is not pure ». A `^4` range takes it on the next `pnpm update`. Before moving off 4.3.3, `rm -rf .next` then `pnpm build`: with the cache in place the build can fail or pass for another reason |
+| Tailwind | 4.3 | PostCSS, no `tailwind.config`. After any bump of `tailwindcss` or `@tailwindcss/postcss`, `rm -rf .next` then `pnpm build`: with the cache in place the build can fail or pass for another reason |
 | shadcn | Base UI base, Vega style | The ecosystem default since July 2026. `cn` from the `cn` package (see `react/react-guidelines.md` §3) |
 | React Compiler | 1.0 | Enabled with `reactCompiler: true`, out of `experimental` since Next 16 |
 | Biome | 2.6 | Lint and format. `create-next-app --biome` still installs 2.4: bump it after scaffolding. The oxc line (oxlint + oxfmt) is the other way out of ESLint+Prettier, but oxfmt is in beta: revisit when it goes stable |
-| oxlint | 1.98 | The React Compiler rules only, which Biome does not port: `react/react-guidelines.md` §2 |
+| oxlint | 1.99 | The React Compiler rules only, which Biome does not port: `react/react-guidelines.md` §2 |
 | Kit | `@alexandremace` | ui.alexandremace.fr |
 | lucide-react | 1.x | No more brand icons |
 | Geist | npm package | |
@@ -80,7 +80,7 @@ pnpm create next-app@latest <project> --ts --app --tailwind --biome --no-src-dir
 
 Do not add `--turbopack`: it is the default bundler since Next 16. Passing any flag counts as the recommended settings, so Cache Components comes on (`--no-cache-components` to opt out, which this file does not recommend).
 
-**Pin `packageManager`** in `package.json`, and commit the lockfile. A `package-lock.json` showing up means someone installed with the wrong tool.
+**Pin `packageManager`** in `package.json` (pnpm's floor: `react/react-guidelines.md` §4), and commit the lockfile. A `package-lock.json` showing up means someone installed with the wrong tool.
 
 **Commit the auto-managed block in `AGENTS.md`** without editing it: `next dev` maintains it and it points at the docs for the installed version.
 

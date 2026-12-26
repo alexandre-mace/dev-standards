@@ -2,7 +2,7 @@
 
 > One source of truth, no duplication, one pattern.
 >
-> **Last watch: 19 December 2026** (`/gap-sota`), start from this date on the next run. Reference versions verified: React 19.3.1, React Compiler 1.0 (native plugin-react 6.1 path, see §7), @vitejs/plugin-react 6.3 / Vite 8.4 (Rolldown; **≥ 8.3.7**, security), Symfony Reprise 1.5 (see §6), symfony/ux 3.9 (**≥ 3.9.1**, security), TanStack Query 5.108, RHF 7.94 (v8 still in beta), Zod 4.6 (**≥ 4.6.6**, security), @hey-api/openapi-ts 0.99 (exact pin), Tailwind 4.3, shadcn (`Field` family; CLI 4.24, `cn` package), Vitest 5.1 (**≥ 5.0.5**, security, see §9), MSW 3.0 (see §9), Playwright 1.66, oxlint 1.98 (exact pin) with oxlint-tsgolint 7.1, Knip 6.56, TypeScript 7.1 (native; stable since 17 December, its API still needs the shim of §8).
+> **Last watch: 26 December 2026** (`/gap-sota`), start from this date on the next run. Reference versions verified: React 19.3.1, React Compiler 1.0 (native plugin-react 6.1 path, see §7), @vitejs/plugin-react 6.4 / Vite 8.4 (Rolldown; **≥ 8.3.7**, security), Symfony Reprise 1.6 (see §6), symfony/ux 3.9 (**≥ 3.9.1**, security), TanStack Query 5.108, RHF 7.94 (v8 still in beta), Zod 4.6 (**≥ 4.6.6**, security), @hey-api/openapi-ts 0.99 (exact pin), Tailwind 4.3, shadcn (`Field` family; CLI 4.24, `cn` package), Vitest 5.1 (**≥ 5.0.5**, security, see §9), MSW 3.0 (see §9), Playwright 1.66, oxlint 1.99 (exact pin) with oxlint-tsgolint 7.1, Knip 6.58, TypeScript 7.1 (native; stable since 17 December, its API still needs the shim of §8).
 
 **React itself is documented once**, in `react/react-guidelines.md`: React 19, the
 compiler, shadcn and Base UI, the test doctrine. This file carries the Symfony seam.
@@ -868,7 +868,7 @@ One interactivity model:
 
 - **Files**: PascalCase (`SearchFarmAlert.tsx`)
 - **Folders**: snake_case (`search_farm/`, `skills_assessment/`)
-- **`packageManager` pinned** in `package.json`, with the lockfile committed. A
+- **`packageManager` pinned** in `package.json` (the pnpm line: `symfony-guidelines.md` §14), with the lockfile committed. A
   `package-lock.json` appearing means someone installed with the wrong tool.
 - **Imports**: always the `@/` alias, never relative `../../`
 - **No barrel files**, except for variant sets (`index.ts` exporting a set)
@@ -935,7 +935,8 @@ Here, how it is enabled on a Vite build.
 
 **Native path** (plugin-react ≥ 6.1), the compiler's Rust port, more than ten times
 faster than Babel, with `oxc-transform-react` as an optional peer (≥ 0.152 from
-plugin-react 6.1.2, which also renames `compiler.logDiagnostics` to
+plugin-react 6.1.2, and below the ceiling the installed version declares, 0.165 for 6.4;
+6.1.2 also renames `compiler.logDiagnostics` to
 `compiler.reportDiagnostics`):
 
 ```js

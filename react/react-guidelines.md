@@ -1,6 +1,6 @@
 # React Guidelines: what is true on every stack
 
-> **Last watch: 19 December 2026** (`/gap-sota`), start from this date on the next run. Reference versions verified: React 19.3.1, React Compiler 1.0, shadcn CLI 4.24 (Base UI 1.10 base, Vega style, `cn` package), lucide-react 1.x, oxlint 1.98 (its React Compiler rules), Vitest 5.1 (≥ 5.1.0), MSW 3.0, Playwright 1.66, axe-core 4.14.
+> **Last watch: 26 December 2026** (`/gap-sota`), start from this date on the next run. Reference versions verified: React 19.3.1, React Compiler 1.0, shadcn CLI 4.24 (Base UI 1.10 base, Vega style, `cn` package), lucide-react 1.x, oxlint 1.99 (its React Compiler rules), pnpm 12.31, Vitest 5.1 (≥ 5.1.0), MSW 3.0, Playwright 1.66, axe-core 4.14.
 
 React runs on all three stacks, so what follows is written once here. Each stack's own
 file carries what genuinely differs: how the compiler is enabled, which form library, how
@@ -289,11 +289,20 @@ suspicion: a `javascript:` URL is an execution.
 affordance, not a guard. The rule that matters lives on the other side, and the front's job is to
 render the server's verdict rather than re-derive it, which is also what stops the two from drifting.
 
-**A version published today is not installed today.** pnpm 11 waits a day after publication
-(`minimumReleaseAge`, 1440 minutes by default), which gives a hijacked release a day to be spotted
+**A version published today is not installed today.** pnpm waits a day after publication
+(`minimumReleaseAge`, 1440 minutes by default since 11), which gives a hijacked release a day to be spotted
 and withdrawn before it reaches us: never set it to 0, and below pnpm 11 write it by hand. Not
 `trustPolicy: no-downgrade` on top: off by default, its maintainer holds the release age enough, and
 it fails routine updates on transitive packages that changed how they publish.
+
+**pnpm has a floor of its own: 12.10.0**, 11.28.5 on the 11 line, 10.34.10 on the 10 line. Below
+the last two, a cloned repository's `pnpm-workspace.yaml` could send environment secrets out
+through its `userAgent` (GHSA-288g-9q44-phgg, high); on 12 below 12.10.0, a package could write
+outside the store when the global virtual store is on (GHSA-jg5c-8mvg-5wph, critical). pnpm 12 is the
+reference. Moving to it, a setting it does not know in `pnpm-workspace.yaml` fails the install
+instead of being ignored, `--no-frozen-lockfile` replaces `--frozen-lockfile false`, and the first
+install, even a frozen one, adds a `packageManagerDependencies` document at the top of
+`pnpm-lock.yaml`: commit it.
 
 ## 5. Front-end tests
 

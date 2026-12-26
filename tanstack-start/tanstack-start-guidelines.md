@@ -2,24 +2,24 @@
 
 > Dashboards, internal tools, simulators, products.
 >
-> **Last watch: 19 December 2026** (`/gap-sota`), start from this date on the next run.
+> **Last watch: 26 December 2026** (`/gap-sota`), start from this date on the next run.
 
 | Tool | Version | Notes |
 |---|---|---|
 | TanStack Start | 1.170 | Stable since 1.169.0 (12/10/2026), and the docs say so, Convex's too. Pin exact versions and read the changelog before bumping. Moving from 1.168 goes through the official migration guide from the RC. **Floor 1.168.60** on the 1.168 line: before it, an unauthenticated attacker could make a server-function response run script on the app's domain (GHSA-qx66-fv34-fjm8, CVSS 9.3). 1.168.51 had already hardened URL handling against open redirects (protocol allowlist on links and redirects, `isAbsoluteUrl` removed, configured `origin` values without a path or trailing slash) |
-| TanStack Router | 1.171 | The framework's real core. Floor 1.170.34, the same URL hardening as Start |
+| TanStack Router | 1.172 | The framework's real core. Floor 1.170.34, the same URL hardening as Start |
 | TanStack Query | 5.108 | |
 | TanStack Form | 1.33 | |
 | Convex | 1.52 | Optional. The backend when the app needs one, bridged to Query by `@convex-dev/react-query`. Node 22 or later since 1.49. 1.46 puts `.optional()` on every validator, which changes type compatibility between Convex versions: one `convex` version across the workspace. **Floor 1.48**: before it, the CLI's local and anonymous deployments let a website the developer visits run code on their machine (DNS rebinding, GHSA-qw8j-4xj7-6f28). **`convex-helpers` floor 0.1.132**: before it, stream and paginator cursors leave their index range (GHSA-g5c8-w9fp-h5vm) and ID-only calls bypass the default-deny row-level security (GHSA-wpxp-gqx6-4p5w) |
 | Clerk | `@clerk/tanstack-react-start` 1.8 | Optional. First-class support when the app has accounts. **Floor 1.7.12**, which requires `@clerk/backend` 3.28: below it, an instance that issues OIDC ID tokens accepts one as a session token (GHSA-wpqf-h9rq-rg73). 1.7 requires a `src/start.ts`, which switches off Start's default CSRF protection: see §3 bis. 1.6 drops keyless mode: without `VITE_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` the dev server throws, so a new project runs `npx clerk@latest init` first |
 | Better Auth | 1.7 | Only for data that must stay in France (§2). **Floor 1.7.31**, whose release notes fix, with no advisory, the captcha plugin skipping its checks when the auth path comes from `baseURL` or `BETTER_AUTH_URL`, and sessions opened through an API key outliving the key's deletion. 1.7.7 had closed an OAuth state replayable as a magic link to sign in as another user (GHSA-965c-763c-88jm, critical), and the same through the OAuth proxy (GHSA-r4xp-prcw-77qf) |
 | Drizzle ORM | 0.45 | Same exception. **Floor 0.45.2**: before it, SQL identifiers were not escaped properly (GHSA-gpj5-g38j-94v9) |
-| Nitro | 3 (RC) | Same exception, the `--deployment nitro` target. Still a release candidate: pin it exactly. Floor 3.0.260429-beta: an open redirect through protocol-relative URLs in wildcard route rules, and a `routeRules` proxy scope bypass. **Node floor 26.15.1** on the Clever instance (`CC_NODE_VERSION`): before it, a malformed nested JSON body crashes `JSON.parse()`, and was shown to run code (CVE-2026-143945, critical) |
+| Nitro | 3 | Same exception, the `--deployment nitro` target. **Floor 3.0.26122300**, the first stable release: the CLI may still scaffold a release candidate, bump it. Up to 3.0.260903-beta, a non-GET request to a route with a `cache` or `swr` rule skipped the middleware, the authentication one included (GHSA-g68v-xwhh-ccp5). The number after `3.0.` is a date, so a `^3` range takes every release: pin it exactly. **Node floor 26.15.1** on the Clever instance (`CC_NODE_VERSION`): before it, a malformed nested JSON body crashes `JSON.parse()`, and was shown to run code (CVE-2026-143945, critical) |
 | Zod | 4.6 | **Floor 4.6.6**: before it, a large array against an array schema with no length limit runs the validating process out of memory (GHSA-mrhx-c7xc-m3w5, high); 4.5 already ran out of memory on some recursive schemas |
 | Vite | 8.4 | **Floor 8.3.7** (a remote code execution on a dev server exposed to the network, 10/11/2026, see `symfony-react/reactony.md` §6). With `@vitejs/plugin-react` 6.1+ for the native React Compiler path |
 | Tailwind | 4.3 | PostCSS, no `tailwind.config` |
 | Biome | 2.6 | Lint and format |
-| oxlint | 1.98 | The React Compiler rules only, which Biome does not port: `react/react-guidelines.md` §2 |
+| oxlint | 1.99 | The React Compiler rules only, which Biome does not port: `react/react-guidelines.md` §2 |
 | Vitest / Playwright | 5.1 / 1.66 | Vitest floor 5.0.5, and the migration notes, in `symfony-react/reactony.md` §9; 5.1.1 for Start's Vite plugin in the Vitest config (§5) |
 | Hosting | Vercel | Build output is portable, it can move elsewhere unchanged |
 
@@ -97,7 +97,7 @@ pnpm dlx @tanstack/cli@latest create <name> --framework React --toolchain biome 
   --add-ons convex,clerk,tanstack-query,form,compiler --no-examples --non-interactive
 ```
 
-`pnpm create @tanstack/start` is deprecated since September 2026, the CLI says so itself. Drop the add-ons the app does not need. The generated `package.json` declares the TanStack packages as `latest` and no `packageManager`: pin every dependency to its exact installed version (`pnpm add -E`, or the CLI's `pin-versions` command) and add `packageManager` before the first commit. The `compiler` add-on wires the Babel path (`reactCompilerPreset` through `@rolldown/plugin-babel`), the stable fallback; moving to `react({ compiler: true })` is a deliberate change, not a default.
+`pnpm create @tanstack/start` is deprecated since September 2026, the CLI says so itself. Drop the add-ons the app does not need. The generated `package.json` declares the TanStack packages as `latest` and no `packageManager`: pin every dependency to its exact installed version (`pnpm add -E`, or the CLI's `pin-versions` command) and add `packageManager` before the first commit (pnpm's floor: `react/react-guidelines.md` §4). The `compiler` add-on wires the Babel path (`reactCompilerPreset` through `@rolldown/plugin-babel`), the stable fallback; moving to `react({ compiler: true })` is a deliberate change, not a default.
 
 TypeScript strict, Biome for lint and format. Commit the generated route tree.
 
