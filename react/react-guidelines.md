@@ -203,10 +203,10 @@ Tailwind's native `data-*` variants apply, and they read differently:
   `data-selected:` matches `[data-selected]` whatever its value: every row of a `Command`
   list looks highlighted.
 
-Vendor it: `npx shadcn@latest eject` copies the file into the stylesheet and removes the
-`shadcn` package, which is never a dependency, not even a dev one. It is the whole CLI, and on
-one site it brought 62 of the 74 known vulnerabilities, with a compiled stylesheet identical
-without it.
+`@import "shadcn/tailwind.css";` with `shadcn` as a dependency, as its `init` sets it up, and
+kept up to date: 4.24.1 has no known vulnerability, while versions left behind brought 60 to 78
+of them on each of four sites. `npx shadcn eject` inlines the file and removes the package, for a
+project nobody updates; the file's later fixes then no longer arrive.
 
 ### Padding and nested radius
 
