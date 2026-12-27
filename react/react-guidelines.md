@@ -203,9 +203,10 @@ Tailwind's native `data-*` variants apply, and they read differently:
   `data-selected:` matches `[data-selected]` whatever its value: every row of a `Command`
   list looks highlighted.
 
-Either `@import "shadcn/tailwind.css";` with `shadcn` as a dev dependency, or vendor the file
-next to `app.css` as the components are vendored, which avoids pulling the whole CLI into
-`node_modules` and into `pnpm audit`.
+Vendor it: `npx shadcn@latest eject` copies the file into the stylesheet and removes the
+`shadcn` package, which is never a dependency, not even a dev one. It is the whole CLI, and on
+one site it brought 62 of the 74 known vulnerabilities, with a compiled stylesheet identical
+without it.
 
 ### Padding and nested radius
 

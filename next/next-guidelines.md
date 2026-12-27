@@ -189,6 +189,27 @@ component. Sign-in, any public POST, anything expensive to call in a loop.
 - Group your pushes. The Hobby plan caps at 100 deployments per rolling 24 h, and every push of every project takes a slot.
 - Hobby retention is 30 days: never rely on an old deployment URL as an archive.
 
+**Known vulnerabilities fix themselves**, on every pnpm project deployed on Vercel: a daily workflow
+calls `security-fixes.yml` of this repository, which moves the vulnerable packages within their
+declared ranges, builds, then pushes the lockfile. A broken build opens one issue and pushes
+nothing. Not Dependabot's pull requests, which cannot move an indirect dependency under pnpm, nor a
+third-party app, which would hold write access to every repository. It takes pnpm 12, and GitHub
+stops a public repository's schedule after 60 days without a commit. A major version stays a
+decision taken by hand.
+
+```yaml
+# .github/workflows/security-fixes.yml
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  security-fixes:
+    permissions: { contents: write, issues: write }
+    uses: alexandre-mace/dev-standards/.github/workflows/security-fixes.yml@main
+```
+
 A host being retired becomes a redirect to the canonical domain, never a live duplicate.
 
 ### Definition of Done

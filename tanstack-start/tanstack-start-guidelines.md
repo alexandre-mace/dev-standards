@@ -269,7 +269,7 @@ A project that carries the shared identity adds the `@alexandremace` kit instead
 
 **The Vitest config inherits the app's `vite.config.ts`** (`mergeConfig`), Start's plugin included (Start ≥ 1.170, Vitest ≥ 5.1.1): the tests then run `createServerFn`, `createIsomorphicFn` and the server-only route options compiled as the app compiles them, for the client in jsdom and for the server in Node, instead of mocking them, and the React Compiler with them (`react/react-guidelines.md` §2). The route tree is generated once at start-up and never rewritten by a test run.
 
-Pushing is deploying, on the same Vercel account as everything else. Group your pushes: the Hobby plan caps at 100 deployments per rolling 24 h across all projects, and retention is 30 days, so never rely on an old deployment URL as an archive.
+Pushing is deploying, on the same Vercel account as everything else. Group your pushes: the Hobby plan caps at 100 deployments per rolling 24 h across all projects, and retention is 30 days, so never rely on an old deployment URL as an archive. Known vulnerabilities fix themselves there as on a Next site (`next/next-guidelines.md` §7).
 
 ### Definition of Done
 
