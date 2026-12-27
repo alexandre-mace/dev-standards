@@ -192,8 +192,8 @@ component. Sign-in, any public POST, anything expensive to call in a loop.
 **Known vulnerabilities fix themselves**, on every pnpm project deployed on Vercel: a daily workflow
 calls `security-fixes.yml` of this repository, which moves the vulnerable packages within their
 declared ranges, builds, then pushes the lockfile. A broken build opens one issue and pushes
-nothing. Not Dependabot's pull requests, which cannot move an indirect dependency under pnpm, nor a
-third-party app, which would hold write access to every repository. It takes pnpm 12, and GitHub
+nothing. Not Dependabot's pull requests, one per package with a mail each, and every one failed on the
+indirect dependencies of a site under pnpm 10; nor a third-party app, which would hold write access to every repository. It takes pnpm 12, and GitHub
 stops a public repository's schedule after 60 days without a commit. A major version stays a
 decision taken by hand.
 
