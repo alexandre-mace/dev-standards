@@ -1,0 +1,66 @@
+# Merges a Dependabot pull request once its Vercel build passes. Called by each project, so
+# the logic lives here only. No third-party action and no checkout: nothing the pull request
+# contains is ever run with this token.
+name: Dependabot merge
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+      statuses: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Refuse anything but a non-breaking bump written by Dependabot
+        id: scope
+        run: |
+          commits=$(gh api "repos/$REPO/pulls/$PR/commits?per_page=100")
+          others=$(jq '[.[] | select(.author.login != "dependabot[bot]")] | length' <<<"$commits")
+          bumps=$(jq -r '.[].commit.message' <<<"$commits" | grep -oE 'from v?[0-9][^ ]* to v?[0-9][^ ]*' || true)
+          # The part a breaking release moves: the major, or 0.minor before 1.0.
+          breaking=$(sed -E 's/(from|to) v?/\1 /g' <<<"$bumps" | awk '
+            function line(v, p) { split(v, p, "."); return p[1] == "0" ? "0." p[2] : p[1] }
+            NF && line($2) != line($4)')
+          if [ "$others" != 0 ]; then reason="a commit is not Dependabot's"
+          elif [ -z "$bumps" ]; then reason="no version found in the commit message"
+          elif [ -n "$breaking" ]; then reason="breaking release: $breaking"
+          fi
+          if [ -n "${reason:-}" ]; then
+            echo "::notice::Left open, $reason"
+          else
+            echo "merge=true" >>"$GITHUB_OUTPUT"
+          fi
+
+      - name: Wait for the Vercel build, then merge
+        if: steps.scope.outputs.merge == 'true'
+        run: |
+          for _ in $(seq 60); do
+            state=$(gh api "repos/$REPO/commits/$SHA/status" --jq '
+              [.statuses[] | select(.context | startswith("Vercel")) | .state]
+              | if length == 0 then "pending"
+                elif all(. == "success") then "success"
+                elif any(. == "failure" or . == "error") then "failure"
+                else "pending" end')
+            case $state in
+              success)
+                gh pr merge "$PR" -R "$REPO" --squash --delete-branch --match-head-commit "$SHA"
+                exit ;;
+              failure)
+                echo "::notice::Left open, the Vercel build failed"
+                exit ;;
+            esac
+            sleep 15
+          done
+          echo "::notice::Left open, no Vercel verdict after 15 minutes"

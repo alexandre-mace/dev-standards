@@ -53,6 +53,7 @@ with how the compiler is enabled.
 ### Transverse
 
 - **`agent/`**, how the agent should work whatever the stack: writing rules, where things get written down, long-running checks, the register of a reply
+- **`.github/workflows/dependabot-merge.yml`**, called by each Vercel project: merges a Dependabot pull request once its Vercel build passes, and leaves open a breaking release or a failed build
 - **`design-system-page.md`**, how to present a design system: one format across the three worlds (classic repo, Webflow via API, the kit itself)
 
 ## Claude Code Skills
