@@ -1,6 +1,6 @@
 # Fixes the known vulnerabilities of a pnpm project, builds it, then pushes the lockfile
 # to its default branch. Called daily by each project, so the logic lives here only.
-# Replaces Dependabot's pull requests: one per package, each with its mail, none built first.
+# Replaces Dependabot's pull requests: one per package, each with its mail.
 # Only GitHub's own actions, and the job that runs the project's code cannot write to it.
 name: Security fixes
 
