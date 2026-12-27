@@ -1,4 +1,4 @@
-# Fixes the known vulnerabilities of a pnpm project, builds it, then pushes them
+# Fixes the known vulnerabilities of a pnpm project, builds it, then pushes the lockfile
 # to its default branch. Called daily by each project, so the logic lives here only.
 # Replaces Dependabot's pull requests, which cannot move an indirect dependency under pnpm.
 # Only GitHub's own actions, and the job that runs the project's code cannot write to it.
@@ -38,35 +38,33 @@ jobs:
         run: |
           pm=$(jq -r '.packageManager // "" | split("+")[0]' package.json)
           major=${pm#pnpm@}; major=${major%%.*}
-          # Below 11, `--fix` knows no method and writes overrides instead.
-          if [[ $pm != pnpm@* || $major -lt 11 ]]; then
-            echo "::error::packageManager must pin pnpm 11 or later, found '$pm'"
+          # Version 12 is the one this was proven on.
+          if [[ $pm != pnpm@* || $major -lt 12 ]]; then
+            echo "::error::packageManager must pin pnpm 12 or later, found '$pm'"
             exit 1
           fi
           npm install --global --silent "$pm"
-          pnpm audit --json >before.json || true
-          if ! jq -e .metadata before.json >/dev/null; then
-            echo "::notice::The registry gave no audit, next try tomorrow"
-            exit 0
-          fi
-          rm before.json
-          pnpm audit --fix=update || true
-          if [ -n "$(git status --porcelain)" ]; then
-            git status --short
+          audit() { pnpm audit --json || true; }
+          count() { jq '[.metadata.vulnerabilities[]] | add'; }
+          was=$(audit | count) || { echo "::notice::The registry gave no audit, next try tomorrow"; exit 0; }
+          # The vulnerable packages alone, then, for one its parent holds back, the packages
+          # above it. Not `audit --fix=update`, which moves every direct dependency too.
+          left=$was
+          for names in '.module_name' '.findings[].paths[] | split(">")[1:][]'; do
+            [ "$left" = 0 ] && break
+            audit | jq -r "[.advisories[] | $names] | unique | .[]" | xargs pnpm update --no-save --lockfile-only
+            left=$(audit | count)
+          done
+          echo "::notice::Known vulnerabilities: $was before, $left after"
+          if [ "$left" -lt "$was" ]; then
             echo "fixed=true" >>"$GITHUB_OUTPUT"
-          else
-            echo "::notice::Nothing to fix"
           fi
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.fix.outputs.fixed
         with:
-          name: dependencies
-          # pnpm-workspace.yaml: pnpm lists there a fix younger than its minimumReleaseAge.
-          path: |
-            package.json
-            pnpm-lock.yaml
-            pnpm-workspace.yaml
+          name: lockfile
+          path: pnpm-lock.yaml
           retention-days: 1
 
       - name: Build and test with the fixes
@@ -89,12 +87,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: dependencies
+          name: lockfile
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package.json pnpm-lock.yaml pnpm-workspace.yaml
-          git commit -m "chore(deps): security fixes"
+          git commit -m "chore(deps): security fixes" -- pnpm-lock.yaml
           git push || echo "::notice::The branch moved meanwhile, next try tomorrow"
 
   # One issue, so one mail, however many days the build stays broken.
