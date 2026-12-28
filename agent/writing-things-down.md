@@ -24,6 +24,10 @@ disagrees with a guideline is a defect, not a local exception: fix one or the ot
 never leave both standing. Seen: a project doc prescribing Stimulus controllers that the
 stack guide forbade, which an agent followed.
 
+**A project's repository never carries** a colleague's first name, what was said in a private
+message or where, who holds which account, or how it is paid: the others read it. A choice is
+recorded with its reason. Who is awaited for what goes in `dev-standards/local/`.
+
 **An edit to a skill, a guideline or an `AGENTS.md` adds the fewest lines that carry the
 rule**: one sentence by default, an example only when the rule reads wrong without it.
 
