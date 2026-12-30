@@ -14,6 +14,7 @@ goes stale without telling anyone.
 | The same, but nobody outside should read it | `dev-standards/local/`, gitignored here and its own private repository: `skills/` for a skill, `agent/` for a rule. `install.sh` links it like the rest. This repository is public: an infrastructure access path, an internal address, anything whose publication is itself the problem, goes here. On a new machine it is cloned there by hand |
 | Working state for the feature in progress | `.claude/plan.md`, deleted by `/deploy` |
 | Where a project currently stands against its guidelines | nowhere: `/gap-code` measures it |
+| A page made to be looked at: a mock-up, a report, a plan to discuss | it is a dated view, never the only copy: what it decides goes to its row above in the same turn |
 
 **The test**: would it survive a fresh clone on another machine? If not, it is in the
 wrong place.
