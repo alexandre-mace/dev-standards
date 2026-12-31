@@ -42,7 +42,16 @@ Vite build, deployed on Vercel. UI from the `@alexandremace` kit, on the Base UI
 > Components earn their keep, so `next/`. No means it is all interactive anyway, so
 > `tanstack-start/` and typed URLs instead. Decided when the project starts.
 
-### `react/`: what is true on every stack
+### `macos-menu-bar/`: small macOS menu bar apps, in Swift
+
+Personal tools built with Swift Package Manager and Apple's frameworks alone, signed on the
+Mac that runs them. The skills that audit or check a stack cover the three web stacks, not this one.
+
+- **`macos-menu-bar-guidelines.md`**, the whole stack: structure, the contract that lets a host app group several tools, signing and permissions, traps
+- **`template/`**, a complete app to copy, with the `build-app.sh` every app carries unchanged
+- **`make-certificate.sh`**, run once per Mac, so that macOS permissions survive a rebuild
+
+### `react/`: what is true on every web stack
 
 React runs on all three, so it is written once: React 19, the compiler, shadcn on the
 Base UI base, the front-end test doctrine. Each stack's file keeps what differs, starting
@@ -157,7 +166,7 @@ the checkout, not in a subfolder), or its `docs/` links point nowhere.
 ```bash
 mkdir -p docs
 
-# every stack
+# every web stack
 ln -s ../../dev-standards/react/react-guidelines.md docs/react-guidelines.md
 
 # Symfony app, React islands: two more files
@@ -169,6 +178,9 @@ ln -s ../../dev-standards/next/next-guidelines.md docs/next-guidelines.md
 
 # TanStack Start app
 ln -s ../../dev-standards/tanstack-start/tanstack-start-guidelines.md docs/tanstack-start-guidelines.md
+
+# macOS menu bar app: this one only
+ln -s ../../dev-standards/macos-menu-bar/macos-menu-bar-guidelines.md docs/macos-menu-bar-guidelines.md
 ```
 
 Then point at it from the project's `AGENTS.md`, so the file gets found

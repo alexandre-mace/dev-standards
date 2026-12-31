@@ -13,7 +13,7 @@ a re-run.
 | Kind of rule | Where it lives |
 |---|---|
 | Behaviour, or how something is written | **here** |
-| Technical, tied to a stack | `symfony-react/`, `next/` or `tanstack-start/` |
+| Technical, tied to a stack | `symfony-react/`, `next/`, `tanstack-start/` or `macos-menu-bar/` |
 | True of one repository only | that repo's `AGENTS.md` |
 | A procedure run on demand | `skills/` |
 | Where a project currently stands | nowhere: `/gap-code` measures it |

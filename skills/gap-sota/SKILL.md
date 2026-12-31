@@ -10,12 +10,13 @@ where the guidelines are right and the code gets corrected.
 
 | Stack | Files |
 |---|---|
-| All three | `react/react-guidelines.md` |
+| The three web stacks | `react/react-guidelines.md` |
 | Symfony + React | `symfony-react/symfony-guidelines.md`, `symfony-react/reactony.md`, and the watch file `symfony-react/watch.md` |
 | Next | `next/next-guidelines.md` |
 | TanStack Start | `tanstack-start/tanstack-start-guidelines.md` |
+| macOS menu bar | `macos-menu-bar/macos-menu-bar-guidelines.md`, only when asked for |
 
-All three by default; the user can target one. Run from a project, the same files are
+The three web stacks by default; the user can target one. Run from a project, the same files are
 reachable through its `docs/` symlinks.
 
 ## 1. Read the current state
