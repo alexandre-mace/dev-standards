@@ -505,7 +505,7 @@ For **simple CRUD** (persist + flush with no logic), the controller uses the Ent
 // Simple CRUD → EntityManager straight in the controller
 $this->entityManager->persist($notification);
 $this->entityManager->flush();
-return $this->json(['ok' => true], 201);
+return new Response(null, Response::HTTP_NO_CONTENT);
 
 // Business logic → Domain + Service
 public function completeStep(UserStep $userStep): Response
@@ -1759,16 +1759,16 @@ final class ValidateSharesTest extends WebTestCase
     {
         $user = UserFactory::createOne();
         $client = self::createClient();
-        $client->loginUser($user->_real());
+        $client->loginUser($user);
 
         $client->request('POST', '/tunnel/validate/shares',
             server: ['CONTENT_TYPE' => 'application/json'],
             content: json_encode(['shares' => 5, 'fund' => 'FUND_B', 'taxDeduction' => true]),
         );
 
-        self::assertSame(200, $client->getResponse()->getStatusCode());
+        self::assertSame(204, $client->getResponse()->getStatusCode());
         $investment = self::getContainer()->get(InvestmentRepository::class)
-            ->findOneBy(['relatedUser' => $user->_real()]);
+            ->findOneBy(['relatedUser' => $user]);
         self::assertSame(InvestmentStatus::STATUS_IDENTITY, $investment?->getStatus());
     }
 }

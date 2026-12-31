@@ -147,12 +147,12 @@ class SearchFarmNotification
 ```php
 #[IsGranted('ROLE_USER')]
 #[Route('/api/search-farm/alert', methods: ['POST'], format: 'json')]
-public function create(#[MapRequestPayload] SearchFarmNotification $notification): JsonResponse
+public function create(#[MapRequestPayload] SearchFarmNotification $notification): Response
 {
     $notification->setUser($this->getUser());
     $this->entityManager->persist($notification);
     $this->entityManager->flush();
-    return $this->json(['ok' => true], 201);
+    return new Response(null, Response::HTTP_NO_CONTENT);
 }
 ```
 
@@ -225,7 +225,7 @@ public function save(
     }
 
     $entityManager->flush();
-    return new Response();
+    return new Response(null, Response::HTTP_NO_CONTENT);
 }
 ```
 
@@ -385,21 +385,37 @@ showed « Une erreur est survenue » for the whole maintenance.
 
 ```tsx
 // useOptimistic: instant UI while a TanStack Query mutation is in flight
+const [favorites, setFavorites] = useState(initialFavorites);
 const [optimisticFavs, addOptimisticFav] = useOptimistic(
   favorites,
   (state, newId: number) => [...state, newId],
 );
 
 const mutation = useMutation({
-  mutationFn: (id: number) => postFavorite({ body: { id } }),
-  onError: () => toast.error('Échec'),
+  mutationFn: async (id: number) => {
+    const errors = handleSdkError(await postFavorite({ body: { id } }));
+    if (errors) throw new UserFacingError(Object.values(errors)[0]);
+  },
+  onError: (error) => toast.error(sdkErrorMessage(error)),
 });
 
-const toggle = (id: number) => {
-  addOptimisticFav(id);
-  mutation.mutate(id);
+const { mutateAsync } = mutation;
+const addFavorite = (id: number) => {
+  startTransition(async () => {
+    addOptimisticFav(id);
+    try {
+      await mutateAsync(id);
+      // After an await, an update belongs to the transition only when wrapped again.
+      startTransition(() => setFavorites((current) => [...current, id]));
+    } catch {
+      // onError has shown the refusal; the transition ends and the value goes back.
+    }
+  });
 };
 ```
+
+The optimistic value lives as long as the transition: set outside one, React warns and it
+goes back at once. `mutate` returns immediately, so the transition awaits `mutateAsync`.
 
 The mutation is the one in §4's `FarmAlertForm`: per-field `setError` on a 422, `setError("root")` with `sdkErrorMessage(error)` otherwise. Render the root error through `useFormState`, not by reading the `form.formState` proxy at render time (React Compiler rule, see section 7):
 
@@ -577,7 +593,10 @@ import { getResourceListOptions } from "@/lib/api";
 const queryClient = useQueryClient();
 
 const mutation = useMutation({
-  mutationFn: postAlert,
+  mutationFn: async (values: FormValues) => {
+    const errors = handleSdkError(await postAlert({ body: values }));
+    if (errors) throw new UserFacingError(Object.values(errors)[0]);
+  },
   onSuccess: () => queryClient.invalidateQueries({ ...getResourceListOptions({ query: filters }) }),
 });
 ```
@@ -629,15 +648,17 @@ When bumping (the exact pin forces you to), read the [Migrating page](https://he
 
 ### Generation
 
-```makefile
-types:
-    php -d memory_limit=512M bin/console nelmio:apidoc:dump --format=yaml > openapi.yaml
-    pnpm openapi-ts
+In `package.json`; why the dump goes through a temporary file is in `symfony-guidelines.md` §14.
+
+```json
+"types": "pnpm openapi:dump && pnpm openapi:gen",
+"openapi:dump": "php -d memory_limit=512M bin/console nelmio:apidoc:dump --format=yaml > openapi.yaml.tmp && mv openapi.yaml.tmp openapi.yaml || { rm -f openapi.yaml.tmp; exit 1; }",
+"openapi:gen": "openapi-ts"
 ```
 
 `openapi.yaml` and `assets/lib/api/` are **committed**: the drift gate compares what was generated against what is checked in, and `git diff --exit-code` would see nothing if they were gitignored.
 
-In CI: the project's types target, then `git diff --exit-code openapi.yaml assets/lib/api/`, catches the drift. On top of that, `oasdiff` classifies the `openapi.yaml` diff as breaking or non-breaking (see symfony-guidelines.md §13).
+In CI: `pnpm types`, then `git diff --exit-code openapi.yaml assets/lib/api/`, catches the drift. On top of that, `oasdiff` classifies the `openapi.yaml` diff as breaking or non-breaking (see symfony-guidelines.md §13).
 
 ---
 
