@@ -34,7 +34,7 @@ A `public final class <Tool>Tool: NSObject`, without a menu bar item (`template/
 | `start()` | Starts timers and listeners. Nothing runs from `init` |
 | `onChange` | Called when the state changes, so that the host redraws its icon |
 | `menuItems()` | The menu of the standalone app |
-| `settingsItems()` | The settings alone, when there are any, for the host's settings section |
+| `settingsItems()` | The settings alone, when there are any, for the submenu of the tool's row in the host |
 | `enabled` or `active`, `subtitle`, `toggle()` | What the host needs for its own row and switch |
 | `stop()` | Only when quitting has to restore something on the Mac |
 
@@ -113,6 +113,7 @@ requirement ([TN3127](https://developer.apple.com/documentation/technotes/tn3127
 - `performClick` does not open the menu of an app in the background: activate it, then `popUp` on the next turn of the main queue.
 - A window opened from a menu action waits for the menu to close: `DispatchQueue.main.async`.
 - A menu line without an action is greyed out: text meant to be read goes in a custom view.
+- A custom view meant to be clicked still needs an action on its `NSMenuItem`, and `acceptsFirstResponder`: without them the arrow keys skip it and Space does nothing.
 - `Bundle.module` looks at the root of the app, where the signature allows nothing: read `Contents/Resources` first.
 - A missing `NSMotionUsageDescription` does not refuse the access, macOS kills the app.
 - `kill` skips `applicationWillTerminate`: what the tool changed on the Mac is also restored at the next launch.
