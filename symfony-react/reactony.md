@@ -847,7 +847,7 @@ One interactivity model:
   engines as full HTML *and* its layout comes from a React design system shared with another
   site (a shadcn registry), it is an Inertia v3 page through `nytodev/inertia-bundle`, not an
   island: `symfony/ux-react` has no server rendering, its controller only calls `createRoot`.
-  Measured on Datan's MP page in December 2026, uncached: Twig 15.7 ms, Inertia 18.6 ms,
+  Measured on one content page in December 2026, uncached: Twig 15.7 ms, Inertia 18.6 ms,
   `node` spawned per request 51.5 ms. Three settings the defaults get wrong:
   - cacheable routes take `stateless: true`, since the bundle reads the flash messages from
     the session and so turns every response `private`;
