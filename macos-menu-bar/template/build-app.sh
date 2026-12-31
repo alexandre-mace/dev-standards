@@ -33,6 +33,8 @@ fi
 
 rm -rf "$APP" build/AppIcon.iconset
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+# SwiftPM never removes the bundle of a renamed or dropped module, but writes back the current ones.
+rm -rf .build/release/*.bundle(N)
 swift build -c release --product "$NAME"
 cp ".build/release/$NAME" "$APP/Contents/MacOS/"
 cp Info.plist "$APP/Contents/"
