@@ -1,7 +1,7 @@
 # Writing things down
 
-When something seems worth keeping for later, it goes in the repository. Never in the
-auto-memory: that directory is machine-local, unversioned, invisible to review, and it
+When something seems worth keeping for later, it goes in the repository, or in the private
+notes when it is about where a project stands. Never in the auto-memory: that directory is machine-local, unversioned, invisible to review, and it
 goes stale without telling anyone.
 
 | What it is | Where it goes |
@@ -12,6 +12,7 @@ goes stale without telling anyone.
 | Technical, tied to one stack | that stack's file in `dev-standards/` |
 | A procedure run on demand | a skill in `dev-standards/skills/` |
 | The same, but nobody outside should read it | `dev-standards/local/`, gitignored here and its own private repository: `skills/` for a skill, `agent/` for a rule. `install.sh` links it like the rest. This repository is public: an infrastructure access path, an internal address, anything whose publication is itself the problem, goes here. On a new machine it is cloned there by hand |
+| What moves on a project: its state, a decision, who is awaited | the project's folder in the private notes (Obsidian), as `local/agent/obsidian.md` says; the note links to the repository, never the reverse |
 | Working state for the feature in progress | `.claude/plan.md`, deleted by `/deploy` |
 | Where a project currently stands against its guidelines | nowhere: `/gap-code` measures it |
 | A page made to be looked at: a mock-up, a report, a plan to discuss | it is a dated view, never the only copy: what it decides goes to its row above in the same turn |
